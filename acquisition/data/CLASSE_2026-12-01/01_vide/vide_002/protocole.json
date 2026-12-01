@@ -1,0 +1,25 @@
+{
+  "bloc": "vide",
+  "sujet": "",
+  "prise": "vide_002",
+  "date": "2026-12-01",
+  "ordre": null,
+  "sens": null,
+  "debut_scenario_ms": 1796113821747,
+  "duree_scenario_s": 60,
+  "etapes": [
+    {
+      "etiquette": "vide",
+      "duree_s": 60,
+      "detail": "",
+      "consigne": ""
+    }
+  ],
+  "rx": [
+    "RX1",
+    "RX2",
+    "RX3",
+    "RX4"
+  ],
+  "note": ""
+}
