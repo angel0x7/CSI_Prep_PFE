@@ -394,9 +394,11 @@ def render(a, ckpt, src, r, t, warm_s, history, alert, declared, agree, demo, ou
         elif last is None:
             cells.append(C("%s   -   ✗" % n, "chute"))
             missing.append(n)
-        else:
-            cells.append(C("%s %3d/s ! (silence %.0f s)" % (n, rt[n], time.time() - last), "chute"))
+        elif time.time() - last > 2:
+            cells.append(C("%s silence %.0f s ✗" % (n, time.time() - last), "chute"))
             missing.append(n)
+        else:
+            cells.append("\x1b[38;2;201;133;0m%s %3d/s faible\x1b[0m" % (n, rt[n]))     # pertes : ça marche, moins bien
     L.append("Récepteurs   " + "    ".join(cells))
     if src.unknown:
         L.append(C("  trames d'adresses inconnues : %s (vérifier --map)" % ", ".join(src.unknown), "chute"))

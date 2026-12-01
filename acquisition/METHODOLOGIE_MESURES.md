@@ -45,19 +45,50 @@ les mesures ci-dessous permettront de conclure.
 
 ## 3. Montage de la zone de mesure
 
+Dans un vrai logement, **les pièces n'ont pas toutes la même taille** : le montage s'adapte à la pièce, il n'est pas figé.
+Exemple pour une zone de L × l mètres (ici 5 × 4 m) :
+
 ```
-        RX4 (h=1,5 m) ●─────────────── 4 m ───────────────● RX3 (h=0,5 m)
-                      │  A4     B4     C4     D4           │
-                      │  A3     B3     C3     D3           │     webcam en hauteur
-                      │  A2     B2     C2     D2           │     dans un coin (voit
-                      │  A1     B1     C1     D1           │     toute la grille)
-        RX1 (h=0,5 m) ●───────────────────────────────────● RX2 (h=1,5 m)
+        RX4 (h=1,5 m) ●──────────────────── L ────────────────────● RX3 (h=0,5 m)
+                      │  A4     B4     C4     D4     E4           │
+                      │  A3     B3     C3     D3     E3           l     webcam en hauteur
+                      │  A2     B2     C2     D2     E2           │     dans un coin (voit
+                      │  A1     B1     C1     D1     E1           │     toute la grille)
+        RX1 (h=0,5 m) ●─────────────────────────────────────────● RX2 (h=1,5 m)
                          émetteur S + AP : au centre (h=1 m) ou au milieu d'un bord
 ```
 
-- Zone d'environ **4 × 4 m** (pas toute la salle), **grille au sol au scotch**, cases de 1 m nommées A1 à D4.
+- **Zone utile** = la partie de la pièce où l'on veut surveiller la personne (pas forcément toute la pièce : on exclut
+  par exemple l'intérieur d'un placard ou le dessous d'un lit). Les 4 récepteurs sont aux **coins de cette zone**, au plus près des murs.
+- **Repère commun à toutes les pièces** : origine = RX1, axe x vers RX2, axe y vers RX4. Toutes les positions (cartes, personne)
+  sont notées en mètres dans ce repère, et la taille de la pièce et de la zone dans `montage.json`.
+- **Grille au sol au scotch, cases de 1 m** couvrant la zone : colonnes A, B, C… (axe x), rangées 1, 2, 3… (axe y).
+  Une pièce de 3 × 3 m a 9 cases, une de 5 × 4 m en a 20. La grille sert seulement à guider la personne et à vérifier la webcam ;
+  **la vraie référence est la position (x, y) mesurée par la webcam**, qui ne dépend pas de la taille de la grille.
 - Récepteurs **à des hauteurs différentes** (alternance 0,5 m / 1,5 m) : donne de l'information sur la hauteur du corps.
+- **Portée** : le montage a fonctionné dans la salle de classe (récepteurs à 9 × 7 m, DATASET du 10/11). Au-delà, ou pour
+  une pièce en L, à vérifier à la séance pilote (trames/s et pertes à chaque récepteur). Si une pièce est trop grande,
+  on la découpe en **zones** surveillées chacune par son propre groupe de cartes.
 - Option firmware à décider après la séance pilote : toutes les cartes émettent à tour de rôle (liens qui se croisent).
+
+### 3.1 Pièces de tailles différentes : ce que ça change
+
+| Objectif | Effet de la pièce | Ce qu'on fait |
+|---|---|---|
+| Activité, chute | le signal change (murs, meubles, distances) mais le mouvement reste visible | données dans **plusieurs pièces** ; test sur une **pièce jamais vue** ; adaptation courte (`finetune.py`) si besoin |
+| Respiration | dépend surtout de la **distance aux liens** émetteur-récepteur | mesurer la distance maximale (bloc « distance aux liens » du §5.4) |
+| Localisation | une empreinte de signal est **propre à une pièce** : elle ne se transfère pas telle quelle | deux voies à comparer pendant la campagne (ci-dessous) |
+
+Pour la localisation, deux voies :
+1. **Calibration à l'installation** : dans chaque nouvelle pièce, 2 à 3 min de calibration. La personne se tient 15 s
+   sur 5 points connus (4 coins de la zone + centre), puis fait un tour de la zone en marchant. Le modèle est ajusté sur ces points.
+   C'est ce que font la plupart des systèmes Wi-Fi du commerce.
+2. **Méthode géométrique, sans calibration** : on donne au modèle les **positions des récepteurs** (mesurées au mètre ruban)
+   et des grandeurs qui dépendent peu de la pièce (quels liens émetteur-récepteur sont perturbés, et de combien).
+   La position est estimée à partir de la géométrie des liens, et le résultat est exprimé dans le repère commun.
+
+La campagne mesure les deux sur une **pièce jamais vue** : sans calibration, puis avec 1 min, puis avec 3 min.
+On saura ainsi combien de calibration il faut, au lieu de le supposer.
 
 ---
 
@@ -85,10 +116,13 @@ Les consignes sont annoncées par `skeleton.session` (texte + bip), dans un **or
 
 | Bloc | Contenu | Durée |
 |---|---|---|
-| Statique | chaque case A1→D4 **dans un ordre aléatoire** : debout 15 s, puis assis 15 s (chaise déplacée avec la personne) | 16 × 30 s = 8 min |
-| Statique, répétition | même chose, autre ordre aléatoire | 8 min |
-| Trajets | marche le long des 4 lignes, des 4 colonnes et des 2 diagonales, 2 allers-retours chacun | ~6 min |
+| Calibration | le protocole de calibration du §3.1 (5 points × 15 s + un tour en marchant), **toujours en premier** | 2–3 min |
+| Statique | **16 cases tirées au hasard** (toutes si la pièce en a moins), dans un ordre aléatoire : debout 15 s, puis assis 15 s (chaise déplacée avec la personne) | ≤ 16 × 30 s = 8 min |
+| Statique, répétition | même chose, autre tirage | 8 min |
+| Trajets | marche le long de chaque rangée, de chaque colonne et des 2 diagonales, 2 allers-retours chacun | 5–10 min selon la pièce |
 | Marche libre | déplacements naturels dans la zone (vidéo = vérité) | 3 min |
+
+Le nombre de cases tirées est plafonné pour que la durée ne dépende pas de la taille de la pièce.
 
 ### 5.2 Détection de chute (≈ 25 min par personne)
 
@@ -135,7 +169,10 @@ est **peu probable**. Ce protocole permet de le **démontrer dans un sens ou dan
 
 1. **Séance pilote (≈ 1 h 30, 1 personne)** : prérequis du §2, puis 4 quadrants (localisation), 5 chutes + 5 faux amis,
    10 min de gestes, 3 respirations au métronome. → Analyse (§8) **avant** de lancer la suite : le signal porte-t-il l'information ?
-2. **Campagne (≈ 3 séances de 2 h)** : **3 à 5 personnes**, **au moins 2 jours différents** (porte, meubles tels qu'ils sont ce jour-là).
+2. **Campagne (≈ 3 séances de 2 h)** : **3 à 5 personnes**, **au moins 2 jours différents** (porte, meubles tels qu'ils sont ce jour-là),
+   et **au moins 3 pièces de tailles différentes**, par exemple une chambre (~3 × 3 m), un séjour (~5 × 4 m) et la salle de classe.
+   Les logements des membres du groupe suffisent. La pièce de test doit être **réservée dès le départ** : on n'y regarde
+   aucun résultat avant l'évaluation finale.
 3. **Rôles** pendant une séance : un **opérateur** (PC, vérifie les trames/s), un **sujet**, un **observateur** qui remplit la fiche.
 
 **Fiche de séance** (une par session) : date, heure, lieu, montage (photo), personne (taille, vêtements), porte ouverte/fermée,
@@ -147,7 +184,8 @@ personnes présentes hors zone, incidents (carte redémarrée, consigne mal suiv
 
 ```
 acquisition/data/CAMPAGNE_<date>/
-├── montage.json              positions et hauteurs des cartes, orientation, schéma, photo
+├── <piece>/montage.json      par pièce : taille de la pièce et de la zone utile, positions (x, y, z) des cartes
+│                             dans le repère commun (origine RX1), orientation, schéma, photo
 ├── index.csv                 une ligne par session : objectif, personne, jour, durée, trames/s, qualité
 └── <objectif>/<personne>/session_AAAAMMJJ_HHMMSS/
         RX1..RX4.csv          format DATASET (versionné)
@@ -163,12 +201,17 @@ acquisition/data/CAMPAGNE_<date>/
 
 ## 8. Analyse et critères de décision (fixés avant de mesurer)
 
-**Règle d'évaluation** : on entraîne sans une personne (ou sans un jour) et on teste sur elle (ou sur lui).
-Jamais de test sur la même séance que l'entraînement. Les critères ci-dessous sont des propositions, à valider avec l'encadrant.
+**Règle d'évaluation** : on entraîne sans une personne (ou sans un jour, ou **sans une pièce**) et on teste sur elle (ou sur lui).
+Jamais de test sur la même séance que l'entraînement. Le résultat qui compte pour un vrai logement est celui sur la
+**pièce jamais vue**. Les critères ci-dessous sont des propositions, à valider avec l'encadrant.
+
+**Localisation dans des pièces de tailles différentes** : une erreur de 1 m n'a pas le même sens dans 3 × 3 m et dans 9 × 7 m.
+On donne donc toujours l'erreur en mètres **et** rapportée à la taille de la zone, à côté de la référence « toujours au centre »
+calculée pour la même pièce. Les quadrants (4 quarts de la zone) restent comparables d'une pièce à l'autre.
 
 | Objectif | Métrique | Référence de comparaison | Réussi si | Sinon |
 |---|---|---|---|---|
-| Localisation | % de quadrants justes, % de cases justes, erreur médiane (m) — immobile et en mouvement séparés | « toujours au centre » ; hasard (25 % / 6 %) | quadrants ≥ 80 % sur un jour non vu | zone probable + confiance, ou montage à liens croisés, ou limite démontrée |
+| Localisation | % de quadrants justes, % de cases justes, erreur médiane (m et % de la diagonale de la zone), immobile et en mouvement séparés ; sans calibration / 1 min / 3 min | « toujours au centre » de la même pièce ; hasard (25 % pour les quadrants, 1 / nombre de cases) | quadrants ≥ 80 % sur une **pièce non vue**, avec au plus 3 min de calibration | zone probable + confiance, ou montage à liens croisés, ou limite démontrée |
 | Chute | sensibilité (% de chutes détectées), fausses alertes par heure d'activité normale, délai | — | ≥ 90 % des chutes, ≤ 1 fausse alerte / h | réglage des seuils, plus de « faux amis » à l'entraînement |
 | Squelette | erreur moyenne par articulation (mm, 2D ou 3D), PCK, sur une personne non vue | **squelette type de l'activité** (ce qu'on a aujourd'hui) | au moins 20 % meilleur que la référence | squelette paramétrique conservé, limite démontrée |
 | Respiration | erreur absolue (resp/min) sur fenêtres de 30 s, sujet immobile | référence accéléromètre | erreur médiane ≤ 2 resp/min sur ≥ 80 % des fenêtres | limite démontrée (préciser la distance maximale) |
@@ -196,4 +239,6 @@ Jamais de test sur la même séance que l'entraînement. Les critères ci-dessou
 | Carte déplacée ou redémarrée | empreintes faussées | cartes scotchées, montage photographié, noter dans la fiche |
 | Sujet qui ne suit pas la consigne | étiquettes fausses | observateur + vidéo ; marquer l'instant dans la fiche |
 | Trop peu de personnes / de jours | résultats trop optimistes | minimum 3 personnes et 2 jours |
+| Une seule pièce mesurée | aucune idée du comportement chez quelqu'un d'autre | minimum 3 pièces de tailles différentes, dont une réservée au test |
+| Pièce trop grande pour 4 cartes | trames perdues, zones aveugles | vérifier à la séance pilote ; découper en zones |
 | Blessure pendant les chutes | — | matelas épais, chutes contrôlées, arrêt immédiat en cas de gêne |

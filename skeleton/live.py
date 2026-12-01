@@ -164,14 +164,14 @@ def score(results, truth, skip_s=3.0):
         per[g][0] += good
         per[g][1] += 1
     delays = []
-    for i, (a, b, g) in enumerate(truth):
+    for i, (a, _, g) in enumerate(truth):
         if i == 0 or a < skip_s:
             continue
         hit = next((r["t"] for r in results if r["t"] >= a - 0.2 and
                     (r["etat"] == g or ({r["etat"], g} <= {"chute", "au_sol"}))), None)
         delays.append({"etat": g, "debut_verite_s": a,
                        "detecte_s": hit, "delai_s": None if hit is None else round(hit - a, 2)})
-    fall_true = next((a for a, b, g in truth if g in ("chute", "au_sol")), None)
+    fall_true = next((a for a, _, g in truth if g in ("chute", "au_sol")), None)
     fall_pred = next((r["t"] for r in results if r["evenement"] and r["evenement"]["type"] == "alerte_chute"), None)
     return {"accord": round(ok / max(n, 1), 3),
             "par_etat": {g: round(v[0] / max(v[1], 1), 3) for g, v in per.items()},
