@@ -1,0 +1,205 @@
+{
+  "bloc": "localisation",
+  "sujet": "P1",
+  "prise": "ordre2_001",
+  "date": "2026-12-01",
+  "ordre": 2,
+  "sens": null,
+  "debut_scenario_ms": 1796114862992,
+  "duree_scenario_s": 315,
+  "etapes": [
+    {
+      "etiquette": "debout",
+      "duree_s": 15,
+      "detail": "D2",
+      "consigne": "Immobile sur D 2"
+    },
+    {
+      "etiquette": "marche",
+      "duree_s": 5,
+      "detail": "D2>D3",
+      "consigne": "Allez en D 3"
+    },
+    {
+      "etiquette": "debout",
+      "duree_s": 15,
+      "detail": "D3",
+      "consigne": "Stop, immobile"
+    },
+    {
+      "etiquette": "marche",
+      "duree_s": 5,
+      "detail": "D3>C1",
+      "consigne": "Allez en C 1"
+    },
+    {
+      "etiquette": "debout",
+      "duree_s": 15,
+      "detail": "C1",
+      "consigne": "Stop, immobile"
+    },
+    {
+      "etiquette": "marche",
+      "duree_s": 5,
+      "detail": "C1>B4",
+      "consigne": "Allez en B 4"
+    },
+    {
+      "etiquette": "debout",
+      "duree_s": 15,
+      "detail": "B4",
+      "consigne": "Stop, immobile"
+    },
+    {
+      "etiquette": "marche",
+      "duree_s": 5,
+      "detail": "B4>D4",
+      "consigne": "Allez en D 4"
+    },
+    {
+      "etiquette": "debout",
+      "duree_s": 15,
+      "detail": "D4",
+      "consigne": "Stop, immobile"
+    },
+    {
+      "etiquette": "marche",
+      "duree_s": 5,
+      "detail": "D4>A4",
+      "consigne": "Allez en A 4"
+    },
+    {
+      "etiquette": "debout",
+      "duree_s": 15,
+      "detail": "A4",
+      "consigne": "Stop, immobile"
+    },
+    {
+      "etiquette": "marche",
+      "duree_s": 5,
+      "detail": "A4>D1",
+      "consigne": "Allez en D 1"
+    },
+    {
+      "etiquette": "debout",
+      "duree_s": 15,
+      "detail": "D1",
+      "consigne": "Stop, immobile"
+    },
+    {
+      "etiquette": "marche",
+      "duree_s": 5,
+      "detail": "D1>A2",
+      "consigne": "Allez en A 2"
+    },
+    {
+      "etiquette": "debout",
+      "duree_s": 15,
+      "detail": "A2",
+      "consigne": "Stop, immobile"
+    },
+    {
+      "etiquette": "marche",
+      "duree_s": 5,
+      "detail": "A2>A3",
+      "consigne": "Allez en A 3"
+    },
+    {
+      "etiquette": "debout",
+      "duree_s": 15,
+      "detail": "A3",
+      "consigne": "Stop, immobile"
+    },
+    {
+      "etiquette": "marche",
+      "duree_s": 5,
+      "detail": "A3>C2",
+      "consigne": "Allez en C 2"
+    },
+    {
+      "etiquette": "debout",
+      "duree_s": 15,
+      "detail": "C2",
+      "consigne": "Stop, immobile"
+    },
+    {
+      "etiquette": "marche",
+      "duree_s": 5,
+      "detail": "C2>B3",
+      "consigne": "Allez en B 3"
+    },
+    {
+      "etiquette": "debout",
+      "duree_s": 15,
+      "detail": "B3",
+      "consigne": "Stop, immobile"
+    },
+    {
+      "etiquette": "marche",
+      "duree_s": 5,
+      "detail": "B3>B2",
+      "consigne": "Allez en B 2"
+    },
+    {
+      "etiquette": "debout",
+      "duree_s": 15,
+      "detail": "B2",
+      "consigne": "Stop, immobile"
+    },
+    {
+      "etiquette": "marche",
+      "duree_s": 5,
+      "detail": "B2>C4",
+      "consigne": "Allez en C 4"
+    },
+    {
+      "etiquette": "debout",
+      "duree_s": 15,
+      "detail": "C4",
+      "consigne": "Stop, immobile"
+    },
+    {
+      "etiquette": "marche",
+      "duree_s": 5,
+      "detail": "C4>B1",
+      "consigne": "Allez en B 1"
+    },
+    {
+      "etiquette": "debout",
+      "duree_s": 15,
+      "detail": "B1",
+      "consigne": "Stop, immobile"
+    },
+    {
+      "etiquette": "marche",
+      "duree_s": 5,
+      "detail": "B1>C3",
+      "consigne": "Allez en C 3"
+    },
+    {
+      "etiquette": "debout",
+      "duree_s": 15,
+      "detail": "C3",
+      "consigne": "Stop, immobile"
+    },
+    {
+      "etiquette": "marche",
+      "duree_s": 5,
+      "detail": "C3>A1",
+      "consigne": "Allez en A 1"
+    },
+    {
+      "etiquette": "debout",
+      "duree_s": 15,
+      "detail": "A1",
+      "consigne": "Stop, immobile"
+    }
+  ],
+  "rx": [
+    "RX1",
+    "RX2",
+    "RX3",
+    "RX4"
+  ],
+  "note": ""
+}

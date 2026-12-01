@@ -82,7 +82,7 @@ Les heures de `labels.csv` sont celles de l'**annonce** : la personne réagit en
 Les CSV contiennent environ 10 s d'enregistrement en plus après la dernière consigne.
 Ces trames sont hors étiquettes.
 
-## Pour l'équipe IA : état au 1er push (2026-12-01, 9 h 45)
+## Pour l'équipe IA : données poussées (mise à jour 2026-12-01, 9 h 55)
 
 **Disponible :**
 
@@ -90,6 +90,7 @@ Ces trames sont hors étiquettes.
 |---|---|---|---|
 | `01_vide/vide_001`, `vide_002` | 60 s chacune | pièce vide (référence) | pertes 4 à 7 % |
 | `02_localisation/P1/ordre1_002` | 315 s | sujet P1, 16 repères de l'ordre 1 (C2 → C1), 15 s debout par repère, 5 s de marche entre deux | pertes 17 à 20 %, 71 % des trames vues par les 4 RX, trous jusqu'à 0,45 s |
+| `02_localisation/P1/ordre2_001` | 315 s | sujet P1, 16 repères de l'ordre 2 (D2 → A1), même protocole | **pertes 4,5 à 6,8 %**, 89 % des trames vues par les 4 RX : la meilleure prise |
 
 La 1re prise de localisation (`ordre1_001`) a été interrompue au bout de 55 s : elle n'est pas poussée.
 Les tests de réception (`00_test`) non plus.
@@ -125,3 +126,4 @@ D'ici là, on peut travailler en classification sur 16 classes de repères.
 | 9 h 28 – 9 h 31 | vide_001, vide_002 | OK, 4–7 % |
 | 9 h 32 | localisation ordre1_001 | interrompue à 55 s |
 | 9 h 34 | localisation ordre1_002 | complète ; pertes 17–20 % |
+| 9 h 47 | localisation ordre2_001 (P1) | complète ; pertes 4,5–6,8 % |
