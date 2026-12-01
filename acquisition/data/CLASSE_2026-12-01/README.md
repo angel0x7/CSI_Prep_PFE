@@ -82,18 +82,21 @@ Les heures de `labels.csv` sont celles de l'**annonce** : la personne réagit en
 Les CSV contiennent environ 10 s d'enregistrement en plus après la dernière consigne.
 Ces trames sont hors étiquettes.
 
-## Pour l'équipe IA : données poussées (mise à jour 2026-12-01, 10 h 05 ; liste complète dans `index.csv`)
+## Pour l'équipe IA : données poussées (mise à jour 2026-12-01, 10 h 30 ; liste complète dans `index.csv`)
 
 **Disponible :**
 
 | Prise | Durée | Contenu | Qualité |
 |---|---|---|---|
 | `01_vide/vide_001`, `vide_002` | 60 s chacune | pièce vide (référence) | pertes 4 à 7 % |
-| `02_localisation/P1/ordre1_002` | 315 s | sujet P1, 16 repères de l'ordre 1 (C2 → C1), 15 s debout par repère, 5 s de marche entre deux | pertes 17 à 20 %, 71 % des trames vues par les 4 RX, trous jusqu'à 0,45 s |
-| `02_localisation/P1/ordre2_001` | 315 s | sujet P1, 16 repères de l'ordre 2 (D2 → A1), même protocole | **pertes 4,5 à 6,8 %**, 89 % des trames vues par les 4 RX |
-| `02_localisation/P1/ordre3_001` | 315 s | sujet P1, 16 repères de l'ordre 3 (D4 → C1), même protocole | pertes 4,5 à 6 %, 90 % des trames vues par les 4 RX |
+| `02_localisation/P1/ordre1_002` | 315 s | sujet P1, ordre 1 (C2 → C1) | pertes 17,3 à 19,6 %, 71 % des trames vues par les 4 RX |
+| `02_localisation/P1/ordre2_001` | 315 s | sujet P1, ordre 2 (D2 → A1) | pertes 4,5 à 6,8 %, 89 % des trames vues par les 4 RX |
+| `02_localisation/P1/ordre3_001` | 315 s | sujet P1, ordre 3 (D4 → C1) | pertes 4,5 à 6,0 %, 90 % des trames vues par les 4 RX |
+| `02_localisation/P1/ordre4_001` | 315 s | sujet P1, ordre 4 (D3 → A1) | pertes 8,5 à 9,4 %, 84 % des trames vues par les 4 RX |
+| `02_localisation/P1/ordre5_001` | 315 s | sujet P1, ordre 5 (B2 → C2) | pertes 7,9 à 12,0 %, 83 % des trames vues par les 4 RX |
+| `02_localisation/P1/ordre6_002` | 315 s | sujet P1, ordre 6 (A1 → A2) | pertes 6,1 à 11,2 %, 83 % des trames vues par les 4 RX |
 
-La 1re prise de localisation (`ordre1_001`) a été interrompue au bout de 55 s : elle n'est pas poussée.
+Les prises interrompues (`ordre1_001` à 55 s, `ordre6_001` à 30 s) ne sont pas poussées. Le sujet P1 a fait les **6 ordres** : chaque repère a 6 segments `debout` de 15 s.
 Les tests de réception (`00_test`) non plus.
 
 **Exploiter une prise :**
@@ -129,3 +132,7 @@ D'ici là, on peut travailler en classification sur 16 classes de repères.
 | 9 h 34 | localisation ordre1_002 | complète ; pertes 17–20 % |
 | 9 h 47 | localisation ordre2_001 (P1) | complète ; pertes 4,5–6,8 % |
 | 9 h 55 | localisation ordre3_001 (P1) | complète ; pertes 4,5–6 % |
+| 10 h 05 | localisation ordre4_001 (P1) | complète ; pertes jusqu'à 9,4 % |
+| 10 h 11 | localisation ordre5_001 (P1) | complète ; pertes jusqu'à 12 % |
+| 10 h 18 | localisation ordre6_001 (P1) | interrompue à 30 s |
+| 10 h 19 | localisation ordre6_002 (P1) | complète ; pertes jusqu'à 11 % |
