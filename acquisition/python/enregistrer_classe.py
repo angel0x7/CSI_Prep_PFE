@@ -26,6 +26,7 @@ Usage (depuis PFE\\code\\wisee) :
   venv\\Scripts\\python.exe enregistrer_classe.py respiration --sujet P1
   venv\\Scripts\\python.exe enregistrer_classe.py aller_retour --sujet P1            (--de A1 --a D1 --n 4 par defaut)
   venv\\Scripts\\python.exe enregistrer_classe.py prises --montage S_milieu          (suit ORDRE_PRISES_<date>.md, Entree entre chaque prise)
+  venv\\Scripts\\python.exe enregistrer_classe.py prises --montage S_milieu --plan ORDRE_PRISES_CHUTES.md   (seance chutes)
   venv\\Scripts\\python.exe enregistrer_classe.py aveugle --montage S_milieu         (tests 20 s sans consigne, le modele devine)
   venv\\Scripts\\python.exe enregistrer_classe.py index                              (refait index.csv)
   venv\\Scripts\\python.exe enregistrer_classe.py localisation --sujet P1 --essai     (affiche le scenario, n'enregistre rien)
@@ -66,7 +67,8 @@ ORDRES = {
     5: "B2 B4 A1 C4 A3 B3 C3 C1 D3 D2 A2 D4 B1 D1 A4 C2",
     6: "A1 C2 D1 D3 A4 C1 B4 D4 B1 B2 D2 A3 C3 B3 C4 A2",
 }
-SENS = {"avant": "vers l'avant", "cote": "sur le côté", "arriere": "vers l'arrière"}
+SENS = {"avant": "vers l'avant", "cote": "sur le côté", "arriere": "vers l'arrière",
+        "gauche": "sur le côté gauche", "droit": "sur le côté droit"}
 # Plan 5.4 : faux amis, chaque geste 2 fois, 10 s d'attente entre deux gestes
 GESTES = [  # (etiquette, duree du geste en s, consigne)
     ("assis_brusque", 8, "Asseyez-vous brusquement sur la chaise"),
@@ -398,7 +400,14 @@ ACTIONS = {            # code : (etat avant, action, etat apres, consigne au top
     "GU": ("assis", "se_lever", "debout", "Levez-vous", 4),
     "LD": ("debout_ou_assis", "s_allonger", "allonge", "Allongez-vous", 5),
     "FA": ("debout", "chute", "au_sol", "Chutez %s", 3),
+    # seance chutes (ORDRE_PRISES_CHUTES) : "presque chutes"
+    "BS": ("debout", "s_asseoir", "assis", "Asseyez-vous brusquement", 3),
+    "PU": ("debout", "ramasser", "debout", "Ramassez l'objet, puis relevez-vous", 4),
+    "LR": ("debout", "s_allonger", "allonge", "Allongez-vous rapidement", 3),
+    "CR": ("debout", "s_accroupir", "accroupi", "Accroupissez-vous", 3),
+    "SF": ("debout", "s_asseoir_sol", "assis_sol", "Asseyez-vous par terre", 3),
 }
+SENS_CHAISE = "chaise"   # FA depuis la chaise : assis 0-8 s, glisse et tombe au top
 # Zones du plan (definies le 07/12) : un quart du carre chacun, cote du RX du meme numero
 ZONES = {"Z1": "A1 B1 A2 B2", "Z2": "A3 A4 B3 B4", "Z3": "C3 C4 D3 D4", "Z4": "C1 C2 D1 D2"}
 CONTINUS = {           # code : (etiquette, consigne au depart)
@@ -410,27 +419,51 @@ CONTINUS = {           # code : (etiquette, consigne au depart)
 
 
 def lire_plan(chemin):
+    """Lit les tableaux markdown du plan. Colonnes reperees par leur titre (#, Prise, Posture/Type,
+    Ce qu'il faut faire, Duree, Zone) : la colonne Posture est facultative."""
     import re
     if not os.path.exists(chemin):
         raise SystemExit("plan introuvable : %s (option --plan)" % chemin)
-    prises, section = [], ""
+    prises, section, col = [], "", None
     for l in open(chemin, encoding="utf-8"):
         if l.startswith("## "):
             section = l[3:].strip()
             continue
-        m = re.match(r"^\|\s*(\d+)\s*\|\s*([A-Z]+_(?:P\d+_)?\d+)\s*\|([^|]*)\|([^|]*)\|\s*([\d.,]+)\s*s\s*\|([^|]*)\|", l)
-        if not m:
+        if not l.startswith("|"):
             continue
-        nom = m.group(2)
+        cel = [c.strip() for c in l.strip().strip("|").split("|")]
+        if cel and cel[0] == "#":
+            low = [c.lower() for c in cel]
+            trouve = lambda *mots: next((i for i, c in enumerate(low) if any(m in c for m in mots)), None)
+            col = {"prise": trouve("prise"), "posture": trouve("posture", "type"),
+                   "consigne": trouve("faire", "consigne"), "duree": trouve("durée", "duree"),
+                   "zone": trouve("zone")}
+            continue
+        if col is None or not re.match(r"^\d+$", cel[0]) or col["prise"] is None or col["duree"] is None:
+            continue
+        nom = cel[col["prise"]].replace("*", "").strip()
+        if not re.match(r"^[A-Z]+_(?:P\d+_)?\d+$", nom):
+            continue
+        md = re.match(r"([\d.,]+)", cel[col["duree"]])
+        if not md:
+            continue
         parts = nom.split("_")
-        cons = m.group(4).strip()
+        cons = cel[col["consigne"]].replace("**", "") if col["consigne"] is not None else ""
         sens = ""
         if parts[0] == "FA":
-            sens = "avant" if "avant" in cons else ("arriere" if "arri" in cons else ("cote" if "côté" in cons or "cote" in cons else ""))
-        prises.append({"num": int(m.group(1)), "prise": nom, "code": parts[0],
-                       "sujet": parts[1] if len(parts) == 3 else "", "posture": m.group(3).strip(),
-                       "consigne": cons, "duree": float(m.group(5).replace(",", ".")),
-                       "zone": m.group(6).strip().replace("—", "").replace("-", ""), "sens": sens,
+            c = cons.lower()
+            sens = (SENS_CHAISE if "chaise" in c else "gauche" if "gauche" in c else "droit" if "droit" in c
+                    else "avant" if "avant" in c else "arriere" if "arri" in c
+                    else "cote" if ("côté" in c or "cote" in c) else "")
+        posture = cel[col["posture"]] if col["posture"] is not None else ""
+        if not posture:
+            posture = ("Chute " + SENS.get(sens, "")).strip() if parts[0] == "FA" else (
+                "Pièce vide" if parts[0] == "EMPTY" else cons)
+        zone = cel[col["zone"]] if col["zone"] is not None else ""
+        prises.append({"num": int(cel[0]), "prise": nom, "code": parts[0],
+                       "sujet": parts[1] if len(parts) == 3 else "", "posture": posture,
+                       "consigne": cons, "duree": float(md.group(1).replace(",", ".")),
+                       "zone": zone.replace("—", "").replace("-", "").strip(), "sens": sens,
                        "section": section})
     return prises
 
@@ -443,6 +476,8 @@ def etapes_prise(p):
     d, code, det = p["duree"], p["code"], p["zone"] + ("/" + p["sens"] if p["sens"] else "")
     if code in ACTIONS:
         avant, act, apres, top, da = ACTIONS[code]
+        if code == "FA" and p["sens"] == SENS_CHAISE:
+            avant, top = "assis", "Glissez de la chaise et tombez"
         txt = top % SENS.get(p["sens"], "") if "%s" in top else top
         return [(avant, T_ACTION, det, ""), (act, da, det, txt.strip()),
                 (apres, d - T_ACTION - da, det, "")]
@@ -584,6 +619,8 @@ def une_prise_plan(p, args, voix, camp, sess_dir=None, bloc="prises"):
 def serie_prises(args, voix):
     camp = dossier_campagne(args)
     plan = args.plan or os.path.join(camp, "ORDRE_PRISES_%s.md" % args.date)
+    if args.plan and not os.path.exists(plan) and os.path.exists(os.path.join(camp, args.plan)):
+        plan = os.path.join(camp, args.plan)          # --plan ORDRE_PRISES_CHUTES.md (nom seul)
     prises = lire_plan(plan)
     if args.sujet:
         prises = [p for p in prises if p["sujet"] == args.sujet or (args.sujet == "VIDE" and p["code"] == "EMPTY")]

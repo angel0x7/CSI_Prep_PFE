@@ -1,0 +1,67 @@
+{
+  "bloc": "prises",
+  "sujet": "P3",
+  "prise": "FA_P3_05",
+  "classe": "FA",
+  "posture": "Chute vers l'avant",
+  "zone": "centre",
+  "sens": "avant",
+  "zone_cases": [],
+  "zone_def": "a cote de l'emetteur S (>= 50 cm)",
+  "consigne_plan": "Chute en avant",
+  "date": "2026-12-07",
+  "montage": "S_milieu",
+  "debut_scenario_ms": 1796651526609,
+  "duree_scenario_s": 20.0,
+  "top_action_s": 8,
+  "csv_decoupe": {
+    "debut_ms": 1796651526609,
+    "fin_ms": 1796651546609,
+    "par_rx": {
+      "RX1": {
+        "lignes_brutes": 2262,
+        "lignes_gardees": 1811
+      },
+      "RX2": {
+        "lignes_brutes": 2229,
+        "lignes_gardees": 1787
+      },
+      "RX3": {
+        "lignes_brutes": 2117,
+        "lignes_gardees": 1674
+      },
+      "RX4": {
+        "lignes_brutes": 2228,
+        "lignes_gardees": 1786
+      }
+    },
+    "remarque": "RXn.csv recoupes sur la duree de la prise ; RXn.txt et summary.json = enregistrement brut complet"
+  },
+  "etapes": [
+    {
+      "etiquette": "debout",
+      "duree_s": 8,
+      "detail": "centre/avant",
+      "consigne": ""
+    },
+    {
+      "etiquette": "chute",
+      "duree_s": 3,
+      "detail": "centre/avant",
+      "consigne": "Chutez vers l'avant"
+    },
+    {
+      "etiquette": "au_sol",
+      "duree_s": 9.0,
+      "detail": "centre/avant",
+      "consigne": ""
+    }
+  ],
+  "rx": [
+    "RX1",
+    "RX2",
+    "RX3",
+    "RX4"
+  ],
+  "note": ""
+}

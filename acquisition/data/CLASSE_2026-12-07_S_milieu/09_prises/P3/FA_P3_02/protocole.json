@@ -1,0 +1,72 @@
+{
+  "bloc": "prises",
+  "sujet": "P3",
+  "prise": "FA_P3_02",
+  "classe": "FA",
+  "posture": "Chute sur le côté gauche",
+  "zone": "Z2",
+  "sens": "gauche",
+  "zone_cases": [
+    "A3",
+    "A4",
+    "B3",
+    "B4"
+  ],
+  "zone_def": "cote RX2 : A3 A4 B3 B4",
+  "consigne_plan": "Chute sur le côté gauche",
+  "date": "2026-12-07",
+  "montage": "S_milieu",
+  "debut_scenario_ms": 1796651378899,
+  "duree_scenario_s": 20.0,
+  "top_action_s": 8,
+  "csv_decoupe": {
+    "debut_ms": 1796651378899,
+    "fin_ms": 1796651398899,
+    "par_rx": {
+      "RX1": {
+        "lignes_brutes": 2260,
+        "lignes_gardees": 1810
+      },
+      "RX2": {
+        "lignes_brutes": 2215,
+        "lignes_gardees": 1766
+      },
+      "RX3": {
+        "lignes_brutes": 2228,
+        "lignes_gardees": 1780
+      },
+      "RX4": {
+        "lignes_brutes": 2254,
+        "lignes_gardees": 1804
+      }
+    },
+    "remarque": "RXn.csv recoupes sur la duree de la prise ; RXn.txt et summary.json = enregistrement brut complet"
+  },
+  "etapes": [
+    {
+      "etiquette": "debout",
+      "duree_s": 8,
+      "detail": "Z2/gauche",
+      "consigne": ""
+    },
+    {
+      "etiquette": "chute",
+      "duree_s": 3,
+      "detail": "Z2/gauche",
+      "consigne": "Chutez sur le côté gauche"
+    },
+    {
+      "etiquette": "au_sol",
+      "duree_s": 9.0,
+      "detail": "Z2/gauche",
+      "consigne": ""
+    }
+  ],
+  "rx": [
+    "RX1",
+    "RX2",
+    "RX3",
+    "RX4"
+  ],
+  "note": ""
+}

@@ -28,7 +28,9 @@ RX = ["RX1", "RX2", "RX3", "RX4"]
 NB = 8                       # bandes de sous-porteuses
 SEG = [(0, 8), (8, 12), (12, 20)]
 NOMS = {"EMPTY": "piece vide", "ST": "debout immobile", "SI": "assis immobile", "WA": "marche",
-        "SD": "s'asseoir", "GU": "se lever", "LD": "s'allonger", "FA": "chute"}
+        "SD": "s'asseoir", "GU": "se lever", "LD": "s'allonger", "FA": "chute",
+        "BS": "s'asseoir brusquement", "PU": "ramasser un objet", "LR": "s'allonger rapidement",
+        "CR": "s'accroupir", "SF": "s'asseoir par terre"}
 
 
 def lire_rx(f):
@@ -102,7 +104,9 @@ LRX = NB + 6 + NB      # caracteristiques par RX : profil (NB), mouvement (6), c
 COL_CLASSE = [r * LRX + NB + j for r in range(4) for j in range(6)]      # mouvement
 COL_ZONE = [r * LRX + j for r in range(4) for j in range(NB)]            # profil vs piece vide
 GROUPES = {"EMPTY": "vide", "ST": "immobile", "SI": "immobile", "WA": "marche",
-           "SD": "transition", "GU": "transition", "LD": "transition", "FA": "chute"}
+           "SD": "transition", "GU": "transition", "LD": "transition", "FA": "chute",
+           "BS": "presque_chute", "PU": "presque_chute", "LR": "presque_chute", "CR": "presque_chute",
+           "SF": "presque_chute"}
 
 
 class Modele:

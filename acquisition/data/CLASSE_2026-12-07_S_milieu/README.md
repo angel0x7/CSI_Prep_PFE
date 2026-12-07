@@ -45,6 +45,16 @@ venv\Scripts\python.exe enregistrer_classe.py prises --montage S_milieu
 - `RXn.csv` sont **recoupés exactement sur la prise** (20 s ou 60 s, ~1 800 trames à 90 trames/s) à partir de la 1re trame reçue. `summary.json` décrit l'enregistrement brut (durée + 5 s).
 - Transitions (SD, GU, LD, FA) : top vocal à **8 s** (« Asseyez-vous », « Chutez vers l'avant »…), réaction ~1 s. `labels.csv` : état avant 0–8 s, action 8–12 s (chute 8–11 s, allonger 8–13 s), état après jusqu'à 20 s.
 
+## Séance chutes (plan `ORDRE_PRISES_CHUTES.md`)
+
+```
+venv\Scripts\python.exe enregistrer_classe.py prises --montage S_milieu --plan ORDRE_PRISES_CHUTES.md
+```
+
+24 chutes (P1 FA_P1_06-13, P2 FA_P2_04-11, P3 FA_P3_01-08 : avant, côté gauche, côté droit, arrière, zones variées) + pièces vides **EMPTY_04 / EMPTY_05** (EMPTY_01-02 existent déjà).
+Mêmes règles et même rangement que les prises courtes (`09_prises/<Px>/<PRISE>/`). Étiquettes : debout 0-8 s · chute 8-11 s · au_sol 11-20 s ; `sens` = avant / gauche / droit / arriere.
+Les noms FA_P2_04-05 et FA_P3_01-05 figurent aussi dans le plan du matin : si on reprend ce plan, ces prises seront considérées comme faites (avec la zone de la séance chutes, notée dans `protocole.json`).
+
 ## Tests à l'aveugle (`10_test_aveugle/`)
 
 `venv\Scripts\python.exe enregistrer_classe.py aveugle --montage S_milieu` : prises de 20 s **sans consigne** (`TEST_NNN`). Juste après, un petit modèle (`modele_prises.py`, numpy, k plus proches voisins appris sur `09_prises` + `01_vide`) donne la classe, le groupe (vide / immobile / marche / transition / chute) et la zone. La vérité est notée après coup dans `resultats.csv`.
@@ -62,3 +72,5 @@ Validation croisée au 07/12 (60 prises) : classe 42 %, groupe 62 %, zone 40 % (
 | | WA_P1_02 | RX4 à 77,8 trames/s (seuil 80) : gardée, légèrement dégradée |
 | 12:30 | (00_test de l'ancien dossier, test_023-034) | après la pause : RX2 hors réseau, RX1 lent (ping 300-600 ms) → batteries RX1/RX2 échangées, RX2 relancé |
 | 12:51-12:56 | 10_test_aveugle/TEST_001 à 006 | enregistrés avec `test` (copies de `00_test/test_001-006`, CSV recoupés sur 20 s). RX2 encore instable (pertes 11 / 18 / 11 / **55** / 2 / 29 %). Vérité à remplir dans `resultats.csv`. Le modèle répond « assis immobile, Z1 » pour les 6 : probablement un décalage du signal après les resets / changements de batterie (référence pièce vide du matin) → refaire 2 pièces vides avant d'autres tests |
+| après-midi | 01_vide/vide_007, vide_008 | pièces vides après les resets de RX |
+| après-midi | séance chutes : EMPTY_04, 24 chutes (FA_P1_06-13, FA_P2_04-11, FA_P3_01-08), EMPTY_05 | 26/26 complètes. **RX1 très faible sur les chutes de P1** (10 à 77 trames/s sur FA_P1_06-12, sur 90 attendues) et FA_P2_04/06/08/09 ; RX3 souvent 60-80 trames/s. P3 propre. Qualité par RX : `protocole.json` → `csv_decoupe` ; filtrer ou utiliser RX2-RX4 seuls pour les prises où RX1 < 80 trames/s |

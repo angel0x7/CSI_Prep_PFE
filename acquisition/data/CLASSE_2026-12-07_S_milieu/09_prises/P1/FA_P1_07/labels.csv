@@ -1,0 +1,4 @@
+debut_ms,fin_ms,debut_s,fin_s,etiquette,detail
+1796650754609,1796650762609,0.0,8.0,debout,Z2/gauche
+1796650762609,1796650765609,8.0,11.0,chute,Z2/gauche
+1796650765609,1796650774609,11.0,20.0,au_sol,Z2/gauche
