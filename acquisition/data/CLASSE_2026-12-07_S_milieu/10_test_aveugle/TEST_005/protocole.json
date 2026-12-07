@@ -1,0 +1,51 @@
+{
+  "bloc": "test_aveugle",
+  "sujet": "",
+  "prise": "TEST_005",
+  "date": "2026-12-07",
+  "montage": "S_milieu",
+  "ordre": null,
+  "trajet": null,
+  "sens": null,
+  "debut_scenario_ms": 1796648092765,
+  "duree_scenario_s": 20,
+  "etapes": [
+    {
+      "etiquette": "test",
+      "duree_s": 20,
+      "detail": "",
+      "consigne": ""
+    }
+  ],
+  "rx": [
+    "RX1",
+    "RX2",
+    "RX3",
+    "RX4"
+  ],
+  "note": "",
+  "classe": "TEST",
+  "origine": "enregistre avec la commande 'test' (00_test/test_005), copie ici et CSV recoupes sur 20 s",
+  "csv_decoupe": {
+    "debut_ms": 1796648092765,
+    "fin_ms": 1796648112765,
+    "par_rx": {
+      "RX1": {
+        "lignes_brutes": 2711,
+        "lignes_gardees": 1807
+      },
+      "RX2": {
+        "lignes_brutes": 2686,
+        "lignes_gardees": 1779
+      },
+      "RX3": {
+        "lignes_brutes": 2693,
+        "lignes_gardees": 1795
+      },
+      "RX4": {
+        "lignes_brutes": 2694,
+        "lignes_gardees": 1792
+      }
+    }
+  }
+}

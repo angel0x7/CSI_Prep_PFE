@@ -26,6 +26,7 @@ Usage (depuis PFE\\code\\wisee) :
   venv\\Scripts\\python.exe enregistrer_classe.py respiration --sujet P1
   venv\\Scripts\\python.exe enregistrer_classe.py aller_retour --sujet P1            (--de A1 --a D1 --n 4 par defaut)
   venv\\Scripts\\python.exe enregistrer_classe.py prises --montage S_milieu          (suit ORDRE_PRISES_<date>.md, Entree entre chaque prise)
+  venv\\Scripts\\python.exe enregistrer_classe.py aveugle --montage S_milieu         (tests 20 s sans consigne, le modele devine)
   venv\\Scripts\\python.exe enregistrer_classe.py index                              (refait index.csv)
   venv\\Scripts\\python.exe enregistrer_classe.py localisation --sujet P1 --essai     (affiche le scenario, n'enregistre rien)
 Options : --date AAAA-MM-JJ (defaut : aujourd'hui), --rx RX1 RX2 RX3 (sans RX4), --sans-voix,
@@ -498,10 +499,10 @@ def decouper_csv(sess_dir, rx, t0_ms, t1_ms):
     return res
 
 
-def une_prise_plan(p, args, voix, camp):
+def une_prise_plan(p, args, voix, camp, sess_dir=None, bloc="prises"):
     etapes = etapes_prise(p)
     total = sum(e[1] for e in etapes)
-    sess_dir = dossier_prise(camp, p)
+    sess_dir = sess_dir or dossier_prise(camp, p)
     dossier, nom = os.path.dirname(sess_dir), p["prise"]
     os.makedirs(dossier, exist_ok=True)
     rx = [m.split("=", 1)[1] for m in args.map] if args.map else args.rx
@@ -552,7 +553,7 @@ def une_prise_plan(p, args, voix, camp):
         w = csv.writer(fh)
         w.writerow(["debut_ms", "fin_ms", "debut_s", "fin_s", "etiquette", "detail"])
         w.writerows(labels)
-    proto = {"bloc": "prises", "sujet": p["sujet"], "prise": nom, "classe": p["code"],
+    proto = {"bloc": bloc, "sujet": p["sujet"], "prise": nom, "classe": p["code"],
              "posture": p["posture"], "zone": p["zone"], "sens": p["sens"] or None,
              "zone_cases": ZONES.get(p["zone"], "").split(),
              "zone_def": ("cote RX%s : %s" % (p["zone"][1:], ZONES[p["zone"]])) if p["zone"] in ZONES
@@ -649,6 +650,74 @@ def serie_prises(args, voix):
     print("\nPrises restantes (%d) : %s" % (len(reste), " ".join(reste) if reste else "aucune, bravo !"))
 
 
+# ----------------------------------------------------------------------------- test a l'aveugle
+DOSSIER_AVEUGLE = "10_test_aveugle"
+
+
+def serie_aveugle(args, voix):
+    """Prises de 20 s SANS consigne : le modele (appris sur 09_prises) devine ce qui a ete fait."""
+    import modele_prises
+    camp = dossier_campagne(args)
+    dossier = os.path.join(camp, DOSSIER_AVEUGLE)
+    os.makedirs(dossier, exist_ok=True)
+    print("Apprentissage du modele sur %s ..." % os.path.join(camp, DOSSIER_PRISES))
+    mod = modele_prises.Modele(camp, k=3)
+    mod.validation()
+    res_f = os.path.join(dossier, "resultats.csv")
+    if not os.path.exists(res_f):
+        with open(res_f, "w", newline="", encoding="utf-8") as fh:
+            csv.writer(fh).writerow(["test", "heure", "pred_classe", "pred_nom", "conf_classe", "pred_groupe",
+                                     "pred_zone", "conf_zone", "voisins", "vrai_classe", "vrai_zone",
+                                     "classe_ok", "groupe_ok", "zone_ok"])
+    score = [0, 0, 0, 0]          # classe ok, groupe ok, zone ok, nb tests avec verite
+    while True:
+        nom = prochain_nom(dossier, "TEST")
+        print("\n" + "=" * 74)
+        print(" %s  -  20 s, AUCUNE consigne : faites ce que vous voulez (une seule action), sans le dire"
+              % nom)
+        print("=" * 74)
+        r = input("Entree = LANCER   q = quitter : ").strip().lower()
+        if r == "q":
+            break
+        if r:
+            continue
+        p = {"prise": nom, "code": "TEST", "sujet": "", "posture": "inconnue", "consigne": "test a l'aveugle",
+             "duree": float(args.duree_test), "zone": "", "sens": "", "section": "test", "num": 0}
+        if not une_prise_plan(p, args, voix, camp, sess_dir=os.path.join(dossier, nom), bloc="test_aveugle"):
+            rejeter(camp, os.path.join(dossier, nom))
+            continue
+        pr = mod.predire(os.path.join(dossier, nom))
+        if pr is None:
+            print("!! CSV illisibles, pas de prediction")
+            continue
+        c, pc, zo, pz, vois, g, pg = pr
+        print("\n  >>> LE MODELE DIT : %s (%s)  %.0f %%   |  groupe : %s  |  zone : %s  %.0f %%"
+              % (c, modele_prises.NOMS.get(c, c), 100 * pc, g, zo, 100 * pz))
+        print("      (prises les plus proches : %s)" % " ".join(vois))
+        voix.dire("Le modèle dit : %s%s" % (modele_prises.NOMS.get(c, c),
+                                            (", " + dire_zone(zo)) if zo not in ("-", "") else ""))
+        v = input("  Verite ? (ex. SD Z2, ST centre, EMPTY ; Entree = ne pas noter) : ").strip().upper().split()
+        vc = v[0] if v else ""
+        vz = (v[1] if len(v) > 1 else "").replace("CENTRE", "centre")
+        oks = ["", "", ""]
+        if vc:
+            oks = [int(vc == c), int(modele_prises.GROUPES.get(vc, vc) == g),
+                   int(vz == zo) if vz else ""]
+            score[0] += oks[0]
+            score[1] += oks[1]
+            score[2] += oks[2] or 0
+            score[3] += 1
+            print("  -> classe %s, groupe %s%s   | total : classe %d/%d, groupe %d/%d, zone %d"
+                  % ("OK" if oks[0] else "faux", "OK" if oks[1] else "faux",
+                     (", zone " + ("OK" if oks[2] else "fausse")) if vz else "",
+                     score[0], score[3], score[1], score[3], score[2]))
+        with open(res_f, "a", newline="", encoding="utf-8") as fh:
+            csv.writer(fh).writerow([nom, time.strftime("%H:%M:%S"), c, modele_prises.NOMS.get(c, c),
+                                     round(pc, 2), g, zo, round(pz, 2), " ".join(vois), vc, vz] + oks)
+    indexer(camp, quiet=True)
+    print("Resultats : %s" % res_f)
+
+
 # ----------------------------------------------------------------------------- index
 def indexer(camp, quiet=False):
     rows = []
@@ -696,7 +765,7 @@ def indexer(camp, quiet=False):
 # ----------------------------------------------------------------------------- main
 def main():
     ap = argparse.ArgumentParser(description="WISEE - seance de mesures en salle de classe")
-    ap.add_argument("bloc", choices=list(BLOCS) + ["prises", "index"])
+    ap.add_argument("bloc", choices=list(BLOCS) + ["prises", "aveugle", "index"])
     ap.add_argument("--sujet", default="", help="P1, P2, P3...")
     ap.add_argument("--ordre", type=int, default=0, help="localisation : ordre des reperes 1 a 6")
     ap.add_argument("--sens", default="", help="chute : avant, cote ou arriere")
@@ -719,19 +788,20 @@ def main():
     ap.add_argument("--essai", action="store_true", help="affiche le scenario sans enregistrer")
     ap.add_argument("--une-fois", action="store_true", help="une seule prise, sans boucle")
     ap.add_argument("--plan", default="", help="prises : fichier ORDRE_PRISES (defaut : <campagne>/ORDRE_PRISES_<date>.md)")
+    ap.add_argument("--duree-test", type=float, default=20, help="aveugle : duree d'une prise (s)")
     ap.add_argument("--depuis", default="", help="prises : commencer a cette prise (ex. FA_P1_03)")
     args = ap.parse_args()
 
     if args.bloc == "index":
         indexer(dossier_campagne(args))
         return
-    if args.bloc == "prises":
+    if args.bloc in ("prises", "aveugle"):
         args.sujet = args.sujet.upper()
         if args.compte == 5:
             args.compte = 3
         voix = Annonceur(voix=not (args.sans_voix or args.essai))
         try:
-            serie_prises(args, voix)
+            (serie_prises if args.bloc == "prises" else serie_aveugle)(args, voix)
         except KeyboardInterrupt:
             print("\nArret.")
         finally:
