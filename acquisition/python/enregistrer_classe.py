@@ -17,14 +17,16 @@ Entree = refaire le meme bloc, q = quitter.
 Usage (depuis PFE\\code\\wisee) :
   venv\\Scripts\\python.exe enregistrer_classe.py test
   venv\\Scripts\\python.exe enregistrer_classe.py vide
-  venv\\Scripts\\python.exe enregistrer_classe.py localisation --sujet P1 --ordre 1
+  venv\\Scripts\\python.exe enregistrer_classe.py localisation --sujet P1               (A1<->D4, 4 allers 3 retours)
+  venv\\Scripts\\python.exe enregistrer_classe.py localisation --sujet P1 --ordre 1     (ancien protocole des reperes)
   venv\\Scripts\\python.exe enregistrer_classe.py marche_libre --sujet P1
   venv\\Scripts\\python.exe enregistrer_classe.py chute --sujet P1 --sens avant      (avant|cote|arriere)
   venv\\Scripts\\python.exe enregistrer_classe.py faux_amis --sujet P1
   venv\\Scripts\\python.exe enregistrer_classe.py enchainement --sujet P1
   venv\\Scripts\\python.exe enregistrer_classe.py respiration --sujet P1
+  venv\\Scripts\\python.exe enregistrer_classe.py aller_retour --sujet P1            (--de A1 --a D1 --n 4 par defaut)
   venv\\Scripts\\python.exe enregistrer_classe.py index                              (refait index.csv)
-  venv\\Scripts\\python.exe enregistrer_classe.py localisation --ordre 1 --essai      (affiche le scenario, n'enregistre rien)
+  venv\\Scripts\\python.exe enregistrer_classe.py localisation --sujet P1 --essai     (affiche le scenario, n'enregistre rien)
 Options : --date AAAA-MM-JJ (defaut : aujourd'hui), --rx RX1 RX2 RX3 (sans RX4), --sans-voix,
           --udp 5005, --map IP=NOM ... (remplace --rx), --racine data.
 
@@ -82,6 +84,7 @@ BLOCS = {
     "faux_amis": ("05_faux_amis", True),
     "enchainement": ("06_enchainements", True),
     "respiration": ("07_respiration", True),
+    "aller_retour": ("08_aller_retour", True),
 }
 
 
@@ -97,9 +100,26 @@ def scenario(bloc, args):
         return "test", "Test de réception, 20 secondes.", [("test", 20, "", "")]
     if bloc == "vide":
         return "vide", "Pièce vide : tout le monde sort de la zone.", [("vide", 60, "", "")]
+    if bloc == "localisation" and not args.ordre:
+        # Protocole du 07/12 : 30 s piece vide, 10 s pour se placer sur --de (A1),
+        # --pause-de s immobile sur A1, --trajet s de marche jusqu'a --a (D4), --pause-a s immobile
+        # sur D4, retour... --allers allers et --allers-1 retours : on finit sur D4.
+        de, a = args.de.upper(), (args.a.upper() if args.a else "D4")
+        et = [("vide", 30, "", ""),
+              ("placement", 10, de, "Placez-vous sur %s" % epeler(de)),
+              ("debout", args.pause_de, de, "Immobile sur %s" % epeler(de))]
+        for k in range(args.allers):
+            et.append(("marche", args.trajet, "%s>%s" % (de, a), "Allez en %s" % epeler(a)))
+            et.append(("debout", args.pause_a, a, "Stop, immobile"))
+            if k < args.allers - 1:
+                et.append(("marche", args.trajet, "%s>%s" % (a, de), "Retour en %s" % epeler(de)))
+                et.append(("debout", args.pause_de, de, "Stop, immobile"))
+        return ("%s-%s_%da%dr" % (de, a, args.allers, args.allers - 1),
+                "Localisation %s %s : d'abord 30 secondes de pièce vide, tout le monde hors de la zone."
+                % (epeler(de), epeler(a)), et)
     if bloc == "localisation":
         if args.ordre not in ORDRES:
-            raise SystemExit("--ordre 1 a 6 obligatoire pour la localisation (plan, paragraphe 6)")
+            raise SystemExit("--ordre 1 a 6 pour l'ancien protocole des reperes")
         # On part DEBOUT sur le 1er repere : 15 s immobile, 5 s pour aller au suivant, 15 s immobile...
         reps = ORDRES[args.ordre].split()
         et = [("debout", 15, reps[0], "Immobile sur %s" % epeler(reps[0]))]
@@ -151,6 +171,22 @@ def scenario(bloc, args):
                ("apnee", 15, "", "Apnée, retenez votre respiration"),
                ("respiration_libre", 22.5, "", "Respirez")]
         return "respiration", "Respiration : sujet assis, très immobile, téléphone sur le thorax.", et
+    if bloc == "aller_retour":
+        # 30 s piece vide, 10 s pour se placer sur --de, puis n allers-retours --de <-> --a :
+        # 15 s immobile sur chaque repere, 5 s de marche entre deux
+        de, a = args.de.upper(), (args.a.upper() if args.a else "D1")
+        et = [("vide", 30, "", ""),
+              ("placement", 10, de, "Placez-vous sur %s" % epeler(de)),
+              ("debout", 15, de, "Immobile sur %s" % epeler(de))]
+        pos = de
+        for _ in range(2 * args.n):
+            dest = a if pos == de else de
+            et.append(("marche", 5, "%s>%s" % (pos, dest), "Allez en %s" % epeler(dest)))
+            et.append(("debout", 15, dest, "Stop, immobile"))
+            pos = dest
+        return ("%s-%s_x%d" % (de, a, args.n),
+                "Allers-retours %s %s : d'abord 30 secondes de pièce vide, tout le monde hors de la zone."
+                % (epeler(de), epeler(a)), et)
     raise SystemExit("bloc inconnu : %s" % bloc)
 
 
@@ -333,6 +369,9 @@ def une_prise(bloc, args, voix):
         w.writerows(labels)
     proto = {"bloc": bloc, "sujet": args.sujet if avec_sujet else "", "prise": nom, "date": args.date,
              "ordre": args.ordre if bloc == "localisation" else None,
+             "trajet": ({"de": args.de.upper(), "a": (args.a or "D4").upper(), "allers": args.allers,
+                         "pause_de_s": args.pause_de, "pause_a_s": args.pause_a, "trajet_s": args.trajet}
+                        if bloc == "localisation" and not args.ordre else None),
              "sens": args.sens if bloc == "chute" else None,
              "debut_scenario_ms": int(round(t0 * 1000)), "duree_scenario_s": total,
              "etapes": [{"etiquette": e[0], "duree_s": e[1], "detail": e[2], "consigne": e[3]} for e in etapes],
@@ -394,6 +433,13 @@ def main():
     ap.add_argument("--sujet", default="", help="P1, P2, P3...")
     ap.add_argument("--ordre", type=int, default=0, help="localisation : ordre des reperes 1 a 6")
     ap.add_argument("--sens", default="", help="chute : avant, cote ou arriere")
+    ap.add_argument("--de", default="A1", help="aller_retour : repere de depart")
+    ap.add_argument("--a", default="", help="repere d'arrivee (localisation : D4, aller_retour : D1)")
+    ap.add_argument("--allers", type=int, default=4, help="localisation : nombre d'allers (retours = allers - 1)")
+    ap.add_argument("--pause-de", type=float, default=15, help="localisation : secondes immobile sur A1")
+    ap.add_argument("--pause-a", type=float, default=15, help="localisation : secondes immobile sur D4")
+    ap.add_argument("--trajet", type=float, default=7, help="localisation : secondes de marche A1<->D4")
+    ap.add_argument("--n", type=int, default=4, help="aller_retour : nombre d'allers-retours")
     ap.add_argument("--date", default=dt.date.today().isoformat())
     ap.add_argument("--racine", default=os.path.join(ICI, "data"))
     ap.add_argument("--rx", nargs="+", default=RX_TOUS)
@@ -411,7 +457,7 @@ def main():
         return
     if BLOCS[args.bloc][1] and not args.sujet:
         raise SystemExit("--sujet obligatoire pour ce bloc (ex : --sujet P1)")
-    if args.bloc in ("vide", "localisation") and args.compte == 5:
+    if args.bloc in ("vide", "localisation", "aller_retour") and args.compte == 5:
         args.compte = 10      # le temps de sortir de la zone / d'aller sur la 1re croix
     args.sujet = args.sujet.upper()
     voix = Annonceur(voix=not (args.sans_voix or args.essai))
