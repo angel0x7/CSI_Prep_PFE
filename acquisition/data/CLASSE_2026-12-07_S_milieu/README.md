@@ -61,6 +61,11 @@ Les noms FA_P2_04-05 et FA_P3_01-05 figurent aussi dans le plan du matin : si on
 `venv\Scripts\python.exe enregistrer_classe.py aveugle --montage S_milieu` : prises de 20 s **sans consigne** (`TEST_NNN`). Juste après, un petit modèle (`modele_prises.py`, numpy, k plus proches voisins appris sur `09_prises` + `01_vide`) donne la classe, le groupe (vide / immobile / marche / transition / chute) et la zone. La vérité est notée après coup dans `resultats.csv`.
 Validation croisée au 07/12 (60 prises) : classe 42 %, groupe 62 %, zone 40 % (hasard : 12 % / 20 % / 20 %). C'est une référence de départ, pas le modèle de l'équipe IA.
 
+## Positions à l'aveugle (`11_positions_aveugle/`)
+
+`venv\Scripts\python.exe enregistrer_classe.py position --montage S_milieu` : **un seul enregistrement** de 235 s (`positions16_NNN`) : 16 cases **inconnues** (choisies librement, non notées), 10 s immobile sur chaque case, 5 s pour changer de case. Pas de modèle, pas de vérité.
+`labels.csv` : `position` (detail 01 à 16, numéro d'ordre, pas la case) et `deplacement` (detail 01>02…). Options : `--positions`, `--duree-pos`, `--duree-depl`.
+
 ## Journal
 
 | Heure | Bloc / prise | Remarque |
@@ -76,3 +81,4 @@ Validation croisée au 07/12 (60 prises) : classe 42 %, groupe 62 %, zone 40 % (
 | après-midi | 01_vide/vide_007, vide_008 | pièces vides après les resets de RX |
 | après-midi | séance chutes : EMPTY_04, 24 chutes (FA_P1_06-13, FA_P2_04-11, FA_P3_01-08), EMPTY_05 | 26/26 complètes. **RX1 très faible sur les chutes de P1** (10 à 77 trames/s sur FA_P1_06-12, sur 90 attendues) et FA_P2_04/06/08/09 ; RX3 souvent 60-80 trames/s. P3 propre. Qualité par RX : `protocole.json` → `csv_decoupe` ; filtrer ou utiliser RX2-RX4 seuls pour les prises où RX1 < 80 trames/s |
 | ~14:05-14:27 | 01_vide/vide_009-011 ; 02_localisation/P1/ordre1_001, ordre2_001, ordre3_001 | localisation 16 repères (même protocole que le 01/12 : 15 s immobile par repère, 5 s de marche ; ordres du plan §6), cette fois avec **S au milieu**. 315 s complets ; pertes ≤ 2,2 % (ordre 1), ≤ 4 % (ordre 2), RX1 6,4 % (ordre 3) ; 90-94 % de trames communes |
+| après-midi | 11_positions_aveugle/positions16_001 (+ POS_001-002, essais 10 s) | 235 s complets, 16 cases inconnues. **RX1 : 47 % de pertes** (48 trames/s), RX3 10,6 % ; RX2/RX4 ok |

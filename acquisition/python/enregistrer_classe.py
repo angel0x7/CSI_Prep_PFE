@@ -28,6 +28,7 @@ Usage (depuis PFE\\code\\wisee) :
   venv\\Scripts\\python.exe enregistrer_classe.py prises --montage S_milieu          (suit ORDRE_PRISES_<date>.md, Entree entre chaque prise)
   venv\\Scripts\\python.exe enregistrer_classe.py prises --montage S_milieu --plan ORDRE_PRISES_CHUTES.md   (seance chutes)
   venv\\Scripts\\python.exe enregistrer_classe.py aveugle --montage S_milieu         (tests 20 s sans consigne, le modele devine)
+  venv\\Scripts\\python.exe enregistrer_classe.py position --montage S_milieu        (16 cases inconnues, 10 s + 5 s, 1 enregistrement)
   venv\\Scripts\\python.exe enregistrer_classe.py index                              (refait index.csv)
   venv\\Scripts\\python.exe enregistrer_classe.py localisation --sujet P1 --essai     (affiche le scenario, n'enregistre rien)
 Options : --date AAAA-MM-JJ (defaut : aujourd'hui), --rx RX1 RX2 RX3 (sans RX4), --sans-voix,
@@ -89,6 +90,7 @@ BLOCS = {
     "enchainement": ("06_enchainements", True),
     "respiration": ("07_respiration", True),
     "aller_retour": ("08_aller_retour", True),
+    "position": ("11_positions_aveugle", False),   # 16 cases INCONNUES dans un seul enregistrement
 }
 
 
@@ -191,6 +193,15 @@ def scenario(bloc, args):
         return ("%s-%s_x%d" % (de, a, args.n),
                 "Allers-retours %s %s : d'abord 30 secondes de pièce vide, tout le monde hors de la zone."
                 % (epeler(de), epeler(a)), et)
+    if bloc == "position":
+        # cases inconnues : --duree-pos s immobile, --duree-depl s pour changer de case, rien n'est nomme
+        n = args.positions
+        et = [("position", args.duree_pos, "01", "Immobile")]
+        for k in range(2, n + 1):
+            et.append(("deplacement", args.duree_depl, "%02d>%02d" % (k - 1, k), "Changez de case"))
+            et.append(("position", args.duree_pos, "%02d" % k, "Stop, immobile"))
+        return ("positions%d" % n,
+                "%d positions inconnues. Placez-vous sur la première case de votre choix." % n, et)
     raise SystemExit("bloc inconnu : %s" % bloc)
 
 
@@ -415,6 +426,7 @@ CONTINUS = {           # code : (etiquette, consigne au depart)
     "ST": ("debout", "Restez debout, immobile"),
     "SI": ("assis", "Restez assis, immobile"),
     "WA": ("marche", "Marchez"),
+    "POS": ("inconnu", ""),        # positions a l'aveugle : rien n'est annonce ni note
 }
 
 
@@ -825,6 +837,9 @@ def main():
     ap.add_argument("--essai", action="store_true", help="affiche le scenario sans enregistrer")
     ap.add_argument("--une-fois", action="store_true", help="une seule prise, sans boucle")
     ap.add_argument("--plan", default="", help="prises : fichier ORDRE_PRISES (defaut : <campagne>/ORDRE_PRISES_<date>.md)")
+    ap.add_argument("--positions", type=int, default=16, help="position : nombre de cases")
+    ap.add_argument("--duree-pos", type=float, default=10, help="position : secondes immobile par case")
+    ap.add_argument("--duree-depl", type=float, default=5, help="position : secondes pour changer de case")
     ap.add_argument("--duree-test", type=float, default=20, help="aveugle : duree d'une prise (s)")
     ap.add_argument("--depuis", default="", help="prises : commencer a cette prise (ex. FA_P1_03)")
     args = ap.parse_args()
@@ -838,7 +853,7 @@ def main():
             args.compte = 3
         voix = Annonceur(voix=not (args.sans_voix or args.essai))
         try:
-            (serie_prises if args.bloc == "prises" else serie_aveugle)(args, voix)
+            {"prises": serie_prises, "aveugle": serie_aveugle}[args.bloc](args, voix)
         except KeyboardInterrupt:
             print("\nArret.")
         finally:
@@ -846,7 +861,7 @@ def main():
         return
     if BLOCS[args.bloc][1] and not args.sujet:
         raise SystemExit("--sujet obligatoire pour ce bloc (ex : --sujet P1)")
-    if args.bloc in ("vide", "localisation", "aller_retour") and args.compte == 5:
+    if args.bloc in ("vide", "localisation", "aller_retour", "position") and args.compte == 5:
         args.compte = 10      # le temps de sortir de la zone / d'aller sur la 1re croix
     args.sujet = args.sujet.upper()
     voix = Annonceur(voix=not (args.sans_voix or args.essai))
