@@ -30,7 +30,7 @@ Usage (depuis PFE\\code\\wisee) :
 Options : --date AAAA-MM-JJ (defaut : aujourd'hui), --rx RX1 RX2 RX3 (sans RX4), --sans-voix,
           --udp 5005, --map IP=NOM ... (remplace --rx), --racine data.
 
-Rangement : data\\CLASSE_<date>\\<NN_bloc>\\<sujet>\\<nom>_<NNN>\\
+Rangement : data\\CLASSE_<date>[_<montage>]\\<NN_bloc>\\<sujet>\\<nom>_<NNN>\\
             RXn.txt, RXn.csv, summary.json (record_multi), labels.csv, protocole.json
 
 labels.csv : une ligne par consigne : debut_ms, fin_ms (heure Unix en ms, comme timestamp_ms
@@ -241,7 +241,10 @@ class Annonceur:
 
 # ----------------------------------------------------------------------------- outils
 def dossier_campagne(args):
-    return os.path.join(args.racine, "CLASSE_%s" % args.date)
+    nom = "CLASSE_%s" % args.date
+    if args.montage:
+        nom += "_" + args.montage
+    return os.path.join(args.racine, nom)
 
 
 def prochain_nom(dossier, base):
@@ -367,7 +370,7 @@ def une_prise(bloc, args, voix):
         w = csv.writer(fh)
         w.writerow(["debut_ms", "fin_ms", "debut_s", "fin_s", "etiquette", "detail"])
         w.writerows(labels)
-    proto = {"bloc": bloc, "sujet": args.sujet if avec_sujet else "", "prise": nom, "date": args.date,
+    proto = {"bloc": bloc, "sujet": args.sujet if avec_sujet else "", "prise": nom, "date": args.date, "montage": args.montage,
              "ordre": args.ordre if bloc == "localisation" else None,
              "trajet": ({"de": args.de.upper(), "a": (args.a or "D4").upper(), "allers": args.allers,
                          "pause_de_s": args.pause_de, "pause_a_s": args.pause_a, "trajet_s": args.trajet}
@@ -441,6 +444,7 @@ def main():
     ap.add_argument("--trajet", type=float, default=7, help="localisation : secondes de marche A1<->D4")
     ap.add_argument("--n", type=int, default=4, help="aller_retour : nombre d'allers-retours")
     ap.add_argument("--date", default=dt.date.today().isoformat())
+    ap.add_argument("--montage", default="", help="variante de montage, ex. S_milieu -> data/CLASSE_<date>_S_milieu")
     ap.add_argument("--racine", default=os.path.join(ICI, "data"))
     ap.add_argument("--rx", nargs="+", default=RX_TOUS)
     ap.add_argument("--map", nargs="*", default=[], help="IP=NOM (remplace --rx, pour les essais)")

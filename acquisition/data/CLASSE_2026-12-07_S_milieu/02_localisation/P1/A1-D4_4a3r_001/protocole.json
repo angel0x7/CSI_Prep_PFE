@@ -1,7 +1,7 @@
 {
   "bloc": "localisation",
   "sujet": "P1",
-  "prise": "A1-D4_4a3r_002",
+  "prise": "A1-D4_4a3r_001",
   "date": "2026-12-07",
   "ordre": 0,
   "trajet": {
@@ -125,5 +125,6 @@
     "RX3",
     "RX4"
   ],
-  "note": ""
+  "note": " (enregistree comme CLASSE_2026-12-07/.../A1-D4_4a3r_002, deplacee : S au milieu)",
+  "montage": "S_milieu"
 }

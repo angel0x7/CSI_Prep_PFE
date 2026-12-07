@@ -1,7 +1,7 @@
 {
   "source": "udp:5005 192.168.4.201=RX1 192.168.4.202=RX2 192.168.4.203=RX3 192.168.4.204=RX4",
-  "dir": "C:\\Users\\bouke\\Documents\\ING5\\PFE\\code\\wisee\\data\\CLASSE_2026-12-07\\02_localisation\\P1\\A1-D4_4a3r_002",
-  "note": "localisation P1 A1-D4_4a3r_002",
+  "dir": "C:\\Users\\bouke\\Documents\\ING5\\PFE\\code\\wisee\\data\\CLASSE_2026-12-07_S_milieu\\02_localisation\\P1\\A1-D4_4a3r_001",
+  "note": "localisation P1 A1-D4_4a3r_001 (S au milieu)",
   "date": "20261207_104500",
   "receivers": {
     "RX1": {

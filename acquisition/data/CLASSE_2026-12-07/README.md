@@ -1,5 +1,7 @@
 # Campagne WISEE – 2026-12-07 : vide, localisation, respiration
 
+**Montage 1** (position de l'émetteur S : voir `montage.csv`). La suite de la séance, avec S au milieu, est dans `../CLASSE_2026-12-07_S_milieu/`.
+
 Même outil et même format que la campagne du 01/12 (voir `../CLASSE_2026-12-01/README.md` pour le détail des scénarios et de `labels.csv`).
 
 ## Test de début de séance
@@ -43,5 +45,5 @@ Push : `venv\Scripts\python.exe copier_vers_depot.py` puis git.
 | | test_006 | 0,3–2,7 % de pertes, 96 % de trames communes |
 | | vide_001 à 005 | 5 × 60 s, RX1–3 < 1 % de pertes, RX4 2,2–5,4 % |
 | 10:05 | localisation P1 A1-D4_4a3r_001 | 209 s complet ; pertes 0,7 / 0,2 / 0,9 / 2,3 % ; 96 % de trames communes |
-| | test_008 à 021 | réglages du montage (pertes fortes sur RX1, RX3 ou RX4 pendant les réglages) ; test_021 : 0–1,1 % de pertes, 98 % de trames communes |
-| | localisation P1 A1-D4_4a3r_002 | 209 s complet ; pertes 0,8 / 2,3 / 1,3 / 2,8 % ; 95 % de trames communes |
+| | test_008 à 021 | déplacement de S au milieu + réglages (pertes fortes sur RX1, RX3 ou RX4 pendant les réglages) ; test_021 : 0–1,1 % de pertes, 98 % de trames communes |
+| | ~~localisation P1 A1-D4_4a3r_002~~ | enregistrée avec S déjà au milieu → **déplacée** dans `../CLASSE_2026-12-07_S_milieu/02_localisation/P1/A1-D4_4a3r_001` |
