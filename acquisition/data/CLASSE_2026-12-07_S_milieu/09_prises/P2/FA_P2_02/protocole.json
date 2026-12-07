@@ -1,0 +1,72 @@
+{
+  "bloc": "prises",
+  "sujet": "P2",
+  "prise": "FA_P2_02",
+  "classe": "FA",
+  "posture": "Chute",
+  "zone": "Z1",
+  "sens": "cote",
+  "consigne_plan": "Debout immobile → chute sur le côté sur le matelas vers 8-10 s → reste au sol jusqu'à la fin.",
+  "date": "2026-12-07",
+  "montage": "S_milieu",
+  "debut_scenario_ms": 1796640610326,
+  "duree_scenario_s": 20.0,
+  "top_action_s": 8,
+  "csv_decoupe": {
+    "debut_ms": 1796640610326,
+    "fin_ms": 1796640630326,
+    "par_rx": {
+      "RX1": {
+        "lignes_brutes": 2270,
+        "lignes_gardees": 1814
+      },
+      "RX2": {
+        "lignes_brutes": 2235,
+        "lignes_gardees": 1782
+      },
+      "RX3": {
+        "lignes_brutes": 2259,
+        "lignes_gardees": 1805
+      },
+      "RX4": {
+        "lignes_brutes": 2241,
+        "lignes_gardees": 1797
+      }
+    },
+    "remarque": "RXn.csv recoupes sur la duree de la prise ; RXn.txt et summary.json = enregistrement brut complet"
+  },
+  "etapes": [
+    {
+      "etiquette": "debout",
+      "duree_s": 8,
+      "detail": "Z1/cote",
+      "consigne": ""
+    },
+    {
+      "etiquette": "chute",
+      "duree_s": 3,
+      "detail": "Z1/cote",
+      "consigne": "Chutez sur le côté"
+    },
+    {
+      "etiquette": "au_sol",
+      "duree_s": 9.0,
+      "detail": "Z1/cote",
+      "consigne": ""
+    }
+  ],
+  "rx": [
+    "RX1",
+    "RX2",
+    "RX3",
+    "RX4"
+  ],
+  "note": "",
+  "zone_cases": [
+    "A1",
+    "B1",
+    "A2",
+    "B2"
+  ],
+  "zone_def": "cote RX1 : A1 B1 A2 B2"
+}

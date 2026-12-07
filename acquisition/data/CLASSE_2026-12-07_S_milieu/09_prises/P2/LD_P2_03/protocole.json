@@ -1,0 +1,72 @@
+{
+  "bloc": "prises",
+  "sujet": "P2",
+  "prise": "LD_P2_03",
+  "classe": "LD",
+  "posture": "S'allonger",
+  "zone": "Z1",
+  "sens": null,
+  "consigne_plan": "Debout ou assis → s'allonge sur le matelas vers 8-10 s → reste allongé.",
+  "date": "2026-12-07",
+  "montage": "S_milieu",
+  "debut_scenario_ms": 1796640646168,
+  "duree_scenario_s": 20.0,
+  "top_action_s": 8,
+  "csv_decoupe": {
+    "debut_ms": 1796640646168,
+    "fin_ms": 1796640666168,
+    "par_rx": {
+      "RX1": {
+        "lignes_brutes": 2261,
+        "lignes_gardees": 1811
+      },
+      "RX2": {
+        "lignes_brutes": 2224,
+        "lignes_gardees": 1777
+      },
+      "RX3": {
+        "lignes_brutes": 2256,
+        "lignes_gardees": 1806
+      },
+      "RX4": {
+        "lignes_brutes": 2254,
+        "lignes_gardees": 1805
+      }
+    },
+    "remarque": "RXn.csv recoupes sur la duree de la prise ; RXn.txt et summary.json = enregistrement brut complet"
+  },
+  "etapes": [
+    {
+      "etiquette": "debout_ou_assis",
+      "duree_s": 8,
+      "detail": "Z1",
+      "consigne": ""
+    },
+    {
+      "etiquette": "s_allonger",
+      "duree_s": 5,
+      "detail": "Z1",
+      "consigne": "Allongez-vous"
+    },
+    {
+      "etiquette": "allonge",
+      "duree_s": 7.0,
+      "detail": "Z1",
+      "consigne": ""
+    }
+  ],
+  "rx": [
+    "RX1",
+    "RX2",
+    "RX3",
+    "RX4"
+  ],
+  "note": "",
+  "zone_cases": [
+    "A1",
+    "B1",
+    "A2",
+    "B2"
+  ],
+  "zone_def": "cote RX1 : A1 B1 A2 B2"
+}

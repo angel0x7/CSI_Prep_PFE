@@ -1,0 +1,67 @@
+{
+  "bloc": "prises",
+  "sujet": "P1",
+  "prise": "SD_P1_03",
+  "classe": "SD",
+  "posture": "S'asseoir",
+  "zone": "centre",
+  "sens": null,
+  "consigne_plan": "Debout immobile → s'assoit sur la chaise vers 8-10 s → reste assis.",
+  "date": "2026-12-07",
+  "montage": "S_milieu",
+  "debut_scenario_ms": 1796639657915,
+  "duree_scenario_s": 20.0,
+  "top_action_s": 8,
+  "csv_decoupe": {
+    "debut_ms": 1796639657915,
+    "fin_ms": 1796639677915,
+    "par_rx": {
+      "RX1": {
+        "lignes_brutes": 2268,
+        "lignes_gardees": 1813
+      },
+      "RX2": {
+        "lignes_brutes": 2247,
+        "lignes_gardees": 1796
+      },
+      "RX3": {
+        "lignes_brutes": 2267,
+        "lignes_gardees": 1813
+      },
+      "RX4": {
+        "lignes_brutes": 2247,
+        "lignes_gardees": 1796
+      }
+    },
+    "remarque": "RXn.csv recoupes sur la duree de la prise ; RXn.txt et summary.json = enregistrement brut complet"
+  },
+  "etapes": [
+    {
+      "etiquette": "debout",
+      "duree_s": 8,
+      "detail": "centre",
+      "consigne": ""
+    },
+    {
+      "etiquette": "s_asseoir",
+      "duree_s": 4,
+      "detail": "centre",
+      "consigne": "Asseyez-vous"
+    },
+    {
+      "etiquette": "assis",
+      "duree_s": 8.0,
+      "detail": "centre",
+      "consigne": ""
+    }
+  ],
+  "rx": [
+    "RX1",
+    "RX2",
+    "RX3",
+    "RX4"
+  ],
+  "note": "",
+  "zone_cases": [],
+  "zone_def": "a cote de l'emetteur S (>= 50 cm)"
+}

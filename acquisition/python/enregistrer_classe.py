@@ -25,6 +25,7 @@ Usage (depuis PFE\\code\\wisee) :
   venv\\Scripts\\python.exe enregistrer_classe.py enchainement --sujet P1
   venv\\Scripts\\python.exe enregistrer_classe.py respiration --sujet P1
   venv\\Scripts\\python.exe enregistrer_classe.py aller_retour --sujet P1            (--de A1 --a D1 --n 4 par defaut)
+  venv\\Scripts\\python.exe enregistrer_classe.py prises --montage S_milieu          (suit ORDRE_PRISES_<date>.md, Entree entre chaque prise)
   venv\\Scripts\\python.exe enregistrer_classe.py index                              (refait index.csv)
   venv\\Scripts\\python.exe enregistrer_classe.py localisation --sujet P1 --essai     (affiche le scenario, n'enregistre rien)
 Options : --date AAAA-MM-JJ (defaut : aujourd'hui), --rx RX1 RX2 RX3 (sans RX4), --sans-voix,
@@ -385,6 +386,269 @@ def une_prise(bloc, args, voix):
     indexer(camp, quiet=True)
 
 
+# ----------------------------------------------------------------------------- serie de prises (ORDRE_PRISES_*.md)
+# Une prise = un dossier 09_prises/<P1|P2|P3|vide>/<PRISE>/ (ex. SD_P1_01) avec RX1..RX4.csv
+# DECOUPES exactement sur la duree de la prise (20 s ou 60 s), labels.csv, protocole.json.
+DOSSIER_PRISES = "09_prises"
+MARGE_PRISE_S = 5      # record_multi tourne duree + 5 s ; les CSV sont ensuite recoupes
+T_ACTION = 8           # top vocal de l'action (le plan dit "vers 8-10 s")
+ACTIONS = {            # code : (etat avant, action, etat apres, consigne au top, duree action s)
+    "SD": ("debout", "s_asseoir", "assis", "Asseyez-vous", 4),
+    "GU": ("assis", "se_lever", "debout", "Levez-vous", 4),
+    "LD": ("debout_ou_assis", "s_allonger", "allonge", "Allongez-vous", 5),
+    "FA": ("debout", "chute", "au_sol", "Chutez %s", 3),
+}
+# Zones du plan (definies le 07/12) : un quart du carre chacun, cote du RX du meme numero
+ZONES = {"Z1": "A1 B1 A2 B2", "Z2": "A3 A4 B3 B4", "Z3": "C3 C4 D3 D4", "Z4": "C1 C2 D1 D2"}
+CONTINUS = {           # code : (etiquette, consigne au depart)
+    "EMPTY": ("vide", ""),
+    "ST": ("debout", "Restez debout, immobile"),
+    "SI": ("assis", "Restez assis, immobile"),
+    "WA": ("marche", "Marchez"),
+}
+
+
+def lire_plan(chemin):
+    import re
+    if not os.path.exists(chemin):
+        raise SystemExit("plan introuvable : %s (option --plan)" % chemin)
+    prises, section = [], ""
+    for l in open(chemin, encoding="utf-8"):
+        if l.startswith("## "):
+            section = l[3:].strip()
+            continue
+        m = re.match(r"^\|\s*(\d+)\s*\|\s*([A-Z]+_(?:P\d+_)?\d+)\s*\|([^|]*)\|([^|]*)\|\s*([\d.,]+)\s*s\s*\|([^|]*)\|", l)
+        if not m:
+            continue
+        nom = m.group(2)
+        parts = nom.split("_")
+        cons = m.group(4).strip()
+        sens = ""
+        if parts[0] == "FA":
+            sens = "avant" if "avant" in cons else ("arriere" if "arri" in cons else ("cote" if "côté" in cons or "cote" in cons else ""))
+        prises.append({"num": int(m.group(1)), "prise": nom, "code": parts[0],
+                       "sujet": parts[1] if len(parts) == 3 else "", "posture": m.group(3).strip(),
+                       "consigne": cons, "duree": float(m.group(5).replace(",", ".")),
+                       "zone": m.group(6).strip().replace("—", "").replace("-", ""), "sens": sens,
+                       "section": section})
+    return prises
+
+
+def dire_zone(z):
+    return "zone %s" % z[1:] if z.startswith("Z") else (z or "")
+
+
+def etapes_prise(p):
+    d, code, det = p["duree"], p["code"], p["zone"] + ("/" + p["sens"] if p["sens"] else "")
+    if code in ACTIONS:
+        avant, act, apres, top, da = ACTIONS[code]
+        txt = top % SENS.get(p["sens"], "") if "%s" in top else top
+        return [(avant, T_ACTION, det, ""), (act, da, det, txt.strip()),
+                (apres, d - T_ACTION - da, det, "")]
+    lab, txt = CONTINUS.get(code, (code.lower(), ""))
+    return [(lab, d, det, txt)]
+
+
+def dossier_prise(camp, p):
+    return os.path.join(camp, DOSSIER_PRISES, p["sujet"] or "vide", p["prise"])
+
+
+def prise_faite(d):
+    p, lab = os.path.join(d, "protocole.json"), os.path.join(d, "labels.csv")
+    if not (os.path.exists(p) and os.path.exists(lab) and os.path.exists(os.path.join(d, "summary.json"))):
+        return False
+    duree = json.load(open(p, encoding="utf-8")).get("duree_scenario_s", 0)
+    lignes = open(lab, encoding="utf-8").read().strip().splitlines()[1:]
+    return bool(lignes) and float(lignes[-1].split(",")[3]) >= duree - 0.5
+
+
+def rejeter(camp, d):
+    """Deplace une prise ratee dans 09_prises/_rejets/ (rien n'est efface)."""
+    if not os.path.exists(d):
+        return
+    rej = os.path.join(camp, DOSSIER_PRISES, "_rejets")
+    os.makedirs(rej, exist_ok=True)
+    base = os.path.basename(d)
+    n = 1
+    while os.path.exists(os.path.join(rej, "%s_rejet%d" % (base, n))):
+        n += 1
+    os.rename(d, os.path.join(rej, "%s_rejet%d" % (base, n)))
+    print("  (ancienne version deplacee dans _rejets/%s_rejet%d)" % (base, n))
+
+
+def decouper_csv(sess_dir, rx, t0_ms, t1_ms):
+    res = {}
+    for n in rx:
+        f = os.path.join(sess_dir, n + ".csv")
+        if not os.path.exists(f):
+            continue
+        lignes = open(f, encoding="utf-8").read().splitlines()
+        garde = []
+        for l in lignes:
+            try:
+                ts = int(float(l.split(",", 1)[0]))
+            except ValueError:
+                garde.append(l)          # en-tete eventuel
+                continue
+            if t0_ms <= ts < t1_ms:
+                garde.append(l)
+        with open(f, "w", encoding="utf-8", newline="") as fh:
+            fh.write("\n".join(garde) + "\n")
+        res[n] = {"lignes_brutes": len(lignes), "lignes_gardees": len(garde)}
+    return res
+
+
+def une_prise_plan(p, args, voix, camp):
+    etapes = etapes_prise(p)
+    total = sum(e[1] for e in etapes)
+    sess_dir = dossier_prise(camp, p)
+    dossier, nom = os.path.dirname(sess_dir), p["prise"]
+    os.makedirs(dossier, exist_ok=True)
+    rx = [m.split("=", 1)[1] for m in args.map] if args.map else args.rx
+    carte = args.map or ["192.168.4.%d=%s" % (200 + int(n[2:]), n) for n in args.rx]
+
+    for k in range(args.compte, 0, -1):
+        sys.stdout.write("\r   depart dans %d s " % k)
+        sys.stdout.flush()
+        voix.bip(800, 120)
+        time.sleep(1)
+    print()
+    note = "%s zone=%s %s %s" % (nom, p["zone"] or "-", p["sens"], args.note)
+    cmd = [sys.executable, os.path.join(ICI, "record_multi.py"), "--udp", str(args.udp),
+           "--map", *carte, "--duration", str(total + MARGE_PRISE_S),
+           "--outdir", dossier, "--name", nom, "--note", " ".join(note.split())]
+    proc = subprocess.Popen(cmd, cwd=ICI)
+    t0 = premiere_trame(sess_dir, rx, proc)
+    if t0 is None:
+        voix.dire("Aucune trame reçue")
+        print("\n!! aucune trame recue en 20 s : prise annulee (verifier RX / point d'acces)")
+        proc.terminate()
+        proc.wait()
+        return False
+    labels, t = [], t0
+    try:
+        for i, (lab, d, det, txt) in enumerate(etapes):
+            attendre_jusqua(t)
+            voix.bip(1200 if i == 0 else 1000, 180)
+            voix.dire(txt)
+            print(">>> [%5.1f s] %-16s %s" % (t - t0, lab, txt.upper()))
+            labels.append([int(round(t * 1000)), int(round((t + d) * 1000)),
+                           round(t - t0, 2), round(t + d - t0, 2), lab, det])
+            t += d
+        attendre_jusqua(t)
+        voix.bip(600, 500)
+        voix.dire("Fin")
+        print(">>> FIN (%.0f s)" % total)
+    except KeyboardInterrupt:
+        print("\n!! prise interrompue")
+        proc.terminate()
+        proc.wait()
+        return False
+    proc.wait()
+
+    t0_ms = int(round(t0 * 1000))
+    dec = decouper_csv(sess_dir, rx, t0_ms, t0_ms + int(total * 1000))
+    with open(os.path.join(sess_dir, "labels.csv"), "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(["debut_ms", "fin_ms", "debut_s", "fin_s", "etiquette", "detail"])
+        w.writerows(labels)
+    proto = {"bloc": "prises", "sujet": p["sujet"], "prise": nom, "classe": p["code"],
+             "posture": p["posture"], "zone": p["zone"], "sens": p["sens"] or None,
+             "zone_cases": ZONES.get(p["zone"], "").split(),
+             "zone_def": ("cote RX%s : %s" % (p["zone"][1:], ZONES[p["zone"]])) if p["zone"] in ZONES
+             else ("a cote de l'emetteur S (>= 50 cm)" if p["zone"] == "centre" else "hors du carre"),
+             "consigne_plan": p["consigne"], "date": args.date, "montage": args.montage,
+             "debut_scenario_ms": t0_ms, "duree_scenario_s": total,
+             "top_action_s": T_ACTION if p["code"] in ACTIONS else None,
+             "csv_decoupe": {"debut_ms": t0_ms, "fin_ms": t0_ms + int(total * 1000), "par_rx": dec,
+                             "remarque": "RXn.csv recoupes sur la duree de la prise ; RXn.txt et summary.json = enregistrement brut complet"},
+             "etapes": [{"etiquette": e[0], "duree_s": e[1], "detail": e[2], "consigne": e[3]} for e in etapes],
+             "rx": rx, "note": args.note}
+    with open(os.path.join(sess_dir, "protocole.json"), "w", encoding="utf-8") as fh:
+        json.dump(proto, fh, indent=2, ensure_ascii=False)
+    print("\n  RX      trames gardees   trames/s")
+    alerte = False
+    for n in rx:
+        g = dec.get(n, {}).get("lignes_gardees", 0)
+        fps = g / total
+        ko = fps < SEUIL_FPS
+        alerte |= ko
+        print("  %-6s  %8d        %6.1f   %s" % (n, g, fps, "<-- A SURVEILLER" if ko else "ok"))
+    if alerte:
+        voix.dire("Attention, prise dégradée")
+        print("  !! moins de %d trames/s sur un RX : tapez r pour refaire cette prise" % SEUIL_FPS)
+    return True
+
+
+def serie_prises(args, voix):
+    camp = dossier_campagne(args)
+    plan = args.plan or os.path.join(camp, "ORDRE_PRISES_%s.md" % args.date)
+    prises = lire_plan(plan)
+    if args.sujet:
+        prises = [p for p in prises if p["sujet"] == args.sujet or (args.sujet == "VIDE" and p["code"] == "EMPTY")]
+    if not prises:
+        raise SystemExit("aucune prise dans le plan %s" % plan)
+    noms = [p["prise"] for p in prises]
+    i = 0
+    if args.depuis:
+        if args.depuis.upper() not in noms:
+            raise SystemExit("--depuis %s : prise absente du plan" % args.depuis)
+        i = noms.index(args.depuis.upper())
+    if args.essai:
+        for p in prises[i:]:
+            print("%-10s %-16s %-7s %4.0f s  " % (p["prise"], p["posture"], p["zone"] or "-", p["duree"])
+                  + " | ".join("%s %g s%s" % (e[0], e[1], (" [\"%s\"]" % e[3]) if e[3] else "") for e in etapes_prise(p)))
+        print("%d prises, plan : %s -> %s" % (len(prises), plan, os.path.join(camp, DOSSIER_PRISES)))
+        return
+    # reprise : "r" peut refaire la derniere prise deja faite avant le point de depart
+    precedente = next((q for q in reversed(prises[:i] if args.depuis else prises)
+                       if prise_faite(dossier_prise(camp, q))), None)
+    while i < len(prises):
+        p = prises[i]
+        d = dossier_prise(camp, p)
+        if prise_faite(d):
+            i += 1
+            continue
+        if os.path.exists(d):
+            rejeter(camp, d)               # reste d'une prise interrompue
+        faites = sum(prise_faite(dossier_prise(camp, q)) for q in prises)
+        suiv = next((q for q in prises[i + 1:] if not prise_faite(dossier_prise(camp, q))), None)
+        print("\n" + "=" * 74)
+        print(" [%d/%d faites]  %s  -  %s  -  %s  -  %.0f s   (%s, n°%d)"
+              % (faites, len(prises), p["prise"], p["posture"].upper(), p["zone"] or "hors du carré",
+                 p["duree"], p["section"].split("(")[0].strip(), p["num"]))
+        print("  " + p["consigne"])
+        if p["zone"] in ZONES:
+            print("  Zone %s = cases %s (cote RX%s)" % (p["zone"], ZONES[p["zone"]], p["zone"][1:]))
+        if suiv:
+            print("  (ensuite : %s, %s, %s)" % (suiv["prise"], suiv["posture"], suiv["zone"] or "-"))
+        print("=" * 74)
+        voix.dire("%s, %s." % (p["posture"], dire_zone(p["zone"]) or "pièce vide"))
+        aide = "Entree = LANCER   p = passer   " + ("r = refaire %s   " % precedente["prise"] if precedente else "") + "q = quitter : "
+        r = input(aide).strip().lower()
+        if r == "q":
+            break
+        if r == "p":
+            i += 1
+            continue
+        if r == "r" and precedente:
+            rejeter(camp, dossier_prise(camp, precedente))
+            i = noms.index(precedente["prise"])
+            precedente = None
+            continue
+        if r != "":
+            print("  ? touche non reconnue (Entree, p, r ou q)")
+            continue
+        if une_prise_plan(p, args, voix, camp):
+            precedente = p
+            i += 1
+        else:
+            rejeter(camp, d)
+    indexer(camp, quiet=True)
+    reste = [q["prise"] for q in prises if not prise_faite(dossier_prise(camp, q))]
+    print("\nPrises restantes (%d) : %s" % (len(reste), " ".join(reste) if reste else "aucune, bravo !"))
+
+
 # ----------------------------------------------------------------------------- index
 def indexer(camp, quiet=False):
     rows = []
@@ -432,7 +696,7 @@ def indexer(camp, quiet=False):
 # ----------------------------------------------------------------------------- main
 def main():
     ap = argparse.ArgumentParser(description="WISEE - seance de mesures en salle de classe")
-    ap.add_argument("bloc", choices=list(BLOCS) + ["index"])
+    ap.add_argument("bloc", choices=list(BLOCS) + ["prises", "index"])
     ap.add_argument("--sujet", default="", help="P1, P2, P3...")
     ap.add_argument("--ordre", type=int, default=0, help="localisation : ordre des reperes 1 a 6")
     ap.add_argument("--sens", default="", help="chute : avant, cote ou arriere")
@@ -454,10 +718,24 @@ def main():
     ap.add_argument("--sans-voix", action="store_true")
     ap.add_argument("--essai", action="store_true", help="affiche le scenario sans enregistrer")
     ap.add_argument("--une-fois", action="store_true", help="une seule prise, sans boucle")
+    ap.add_argument("--plan", default="", help="prises : fichier ORDRE_PRISES (defaut : <campagne>/ORDRE_PRISES_<date>.md)")
+    ap.add_argument("--depuis", default="", help="prises : commencer a cette prise (ex. FA_P1_03)")
     args = ap.parse_args()
 
     if args.bloc == "index":
         indexer(dossier_campagne(args))
+        return
+    if args.bloc == "prises":
+        args.sujet = args.sujet.upper()
+        if args.compte == 5:
+            args.compte = 3
+        voix = Annonceur(voix=not (args.sans_voix or args.essai))
+        try:
+            serie_prises(args, voix)
+        except KeyboardInterrupt:
+            print("\nArret.")
+        finally:
+            voix.fermer()
         return
     if BLOCS[args.bloc][1] and not args.sujet:
         raise SystemExit("--sujet obligatoire pour ce bloc (ex : --sujet P1)")

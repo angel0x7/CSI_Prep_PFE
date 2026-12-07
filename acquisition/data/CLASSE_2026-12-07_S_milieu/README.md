@@ -17,6 +17,34 @@ Les RX n'ont pas bougé (à confirmer dans `montage.csv`). La CSI dépend de la 
 Protocole de localisation et format de `labels.csv` : voir `../CLASSE_2026-12-07/README.md`
 (30 s vide, 10 s placement, 15 s A1, puis 4 × [7 s marche, 15 s D4] et 3 × [7 s marche, 15 s A1]).
 
+## Prises courtes (`09_prises/`) – plan `ORDRE_PRISES_2026-12-07.md`
+
+Une seule commande, on appuie sur **Entrée** avant chaque prise :
+
+```
+venv\Scripts\python.exe enregistrer_classe.py prises --montage S_milieu
+```
+
+- Le script suit le plan dans l'ordre (EMPTY_01-02, P1 ×33, P2 ×33, P3 ×33, EMPTY_03), affiche la consigne, la zone et la prise suivante, annonce à voix haute.
+- Entrée = lancer · `p` = passer · `r` = refaire la prise précédente · `q` = quitter. Relancer la commande reprend là où on s'est arrêté (les prises faites sont sautées).
+- Options : `--sujet P2` (seulement P2), `--depuis FA_P1_03`, `--essai` (affiche le plan).
+- Rangement : `09_prises/<P1|P2|P3|vide>/<PRISE>/` (ex. `09_prises/P1/SD_P1_01/RX1.csv`). Les prises refaites partent dans `09_prises/_rejets/` (pas poussées sur git).
+
+**Zones** (colonne Zone du plan ; aussi dans `protocole.json` → `zone_cases`, et colonne `zone` de `reperes.csv`) :
+
+| Zone | Côté | Cases |
+|---|---|---|
+| Z1 | RX1 | A1 B1 A2 B2 |
+| Z2 | RX2 | A3 A4 B3 B4 |
+| Z3 | RX3 | C3 C4 D3 D4 |
+| Z4 | RX4 | C1 C2 D1 D2 |
+| centre | S | à côté de l'émetteur, ≥ 50 cm |
+
+**Pour l'équipe IA :**
+- **Classe = préfixe du nom** : EMPTY vide · ST debout immobile · SI assis immobile · WA marche · SD s'asseoir · GU se lever · LD s'allonger · FA chute (`protocole.json` → `classe`, `zone`, `sens`).
+- `RXn.csv` sont **recoupés exactement sur la prise** (20 s ou 60 s, ~1 800 trames à 90 trames/s) à partir de la 1re trame reçue. `summary.json` décrit l'enregistrement brut (durée + 5 s).
+- Transitions (SD, GU, LD, FA) : top vocal à **8 s** (« Asseyez-vous », « Chutez vers l'avant »…), réaction ~1 s. `labels.csv` : état avant 0–8 s, action 8–12 s (chute 8–11 s, allonger 8–13 s), état après jusqu'à 20 s.
+
 ## Journal
 
 | Heure | Bloc / prise | Remarque |
@@ -24,3 +52,6 @@ Protocole de localisation et format de `labels.csv` : voir `../CLASSE_2026-12-07
 | | (test : voir `../CLASSE_2026-12-07/00_test/test_021`) | S déjà au milieu : 0–1,1 % de pertes, 98 % de trames communes |
 | | localisation P1 A1-D4_4a3r_001 | enregistrée d'abord sous `CLASSE_2026-12-07/.../A1-D4_4a3r_002`, déplacée ici ; 209 s ; pertes 0,8 / 2,3 / 1,3 / 2,8 % ; 95 % communes |
 | | vide_001 à 006 | 6 × 60 s, pièce vide avec S au milieu ; RX1 0,1–0,2 %, RX2–4 0,9–1,9 % de pertes, 96–97 % de trames communes |
+| | 09_prises : EMPTY_01 → SI_P2_04 | 54 prises valides (EMPTY_01-02, P1 ×33, P2 n°1 à 21 sauf SD_P2_02). Refaites pendant la séance : voir `_rejets/` (non poussé) |
+| | SD_P2_02 | RX4 : 0 trame → **à refaire** (mise de côté) ; la reprise commencera par elle, puis FA_P2_04 |
+| | WA_P1_02 | RX4 à 77,8 trames/s (seuil 80) : gardée, légèrement dégradée |

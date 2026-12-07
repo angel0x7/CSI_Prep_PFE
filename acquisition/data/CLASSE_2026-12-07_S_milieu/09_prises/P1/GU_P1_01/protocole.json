@@ -1,0 +1,72 @@
+{
+  "bloc": "prises",
+  "sujet": "P1",
+  "prise": "GU_P1_01",
+  "classe": "GU",
+  "posture": "Se lever",
+  "zone": "Z1",
+  "sens": null,
+  "consigne_plan": "Assis immobile → se lève vers 8-10 s → reste debout.",
+  "date": "2026-12-07",
+  "montage": "S_milieu",
+  "debut_scenario_ms": 1796639116472,
+  "duree_scenario_s": 20.0,
+  "top_action_s": 8,
+  "csv_decoupe": {
+    "debut_ms": 1796639116472,
+    "fin_ms": 1796639136472,
+    "par_rx": {
+      "RX1": {
+        "lignes_brutes": 2271,
+        "lignes_gardees": 1817
+      },
+      "RX2": {
+        "lignes_brutes": 2235,
+        "lignes_gardees": 1792
+      },
+      "RX3": {
+        "lignes_brutes": 2249,
+        "lignes_gardees": 1800
+      },
+      "RX4": {
+        "lignes_brutes": 2248,
+        "lignes_gardees": 1798
+      }
+    },
+    "remarque": "RXn.csv recoupes sur la duree de la prise ; RXn.txt et summary.json = enregistrement brut complet"
+  },
+  "etapes": [
+    {
+      "etiquette": "assis",
+      "duree_s": 8,
+      "detail": "Z1",
+      "consigne": ""
+    },
+    {
+      "etiquette": "se_lever",
+      "duree_s": 4,
+      "detail": "Z1",
+      "consigne": "Levez-vous"
+    },
+    {
+      "etiquette": "debout",
+      "duree_s": 8.0,
+      "detail": "Z1",
+      "consigne": ""
+    }
+  ],
+  "rx": [
+    "RX1",
+    "RX2",
+    "RX3",
+    "RX4"
+  ],
+  "note": "",
+  "zone_cases": [
+    "A1",
+    "B1",
+    "A2",
+    "B2"
+  ],
+  "zone_def": "cote RX1 : A1 B1 A2 B2"
+}

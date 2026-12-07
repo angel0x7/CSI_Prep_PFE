@@ -1,0 +1,4 @@
+debut_ms,fin_ms,debut_s,fin_s,etiquette,detail
+1796641017282,1796641025282,0.0,8.0,debout,Z4/arriere
+1796641025282,1796641028282,8.0,11.0,chute,Z4/arriere
+1796641028282,1796641037282,11.0,20.0,au_sol,Z4/arriere

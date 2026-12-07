@@ -45,14 +45,14 @@ def main():
     if not os.path.isdir(DEPOT):
         raise SystemExit("depot introuvable : %s" % DEPOT)
     nouv, ecart = [], []
-    for f in DOCS:   # docs : copies seulement si absentes (le README du depot est enrichi a la main)
+    for f in DOCS + [os.path.basename(x) for x in glob.glob(os.path.join(src, "ORDRE_PRISES_*.md"))]:   # docs : copies seulement si absentes (le README du depot est enrichi a la main)
         if os.path.exists(os.path.join(src, f)) and not os.path.exists(os.path.join(dst, f)):
             os.makedirs(dst, exist_ok=True)
             shutil.copy2(os.path.join(src, f), os.path.join(dst, f))
     for s in sorted(glob.glob(os.path.join(src, "**", "summary.json"), recursive=True)):
         d = os.path.dirname(s)
         rel = os.path.relpath(d, src)
-        if rel.replace("\\", "/").startswith("00_test"):
+        if rel.replace("\\", "/").startswith("00_test") or "_rejets" in rel:
             continue
         if not complete(d):
             ecart.append(rel)
