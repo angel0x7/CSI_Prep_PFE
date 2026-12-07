@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>WISEE – localisation en direct</title>
+<style>
+  :root { --fond:#0f1419; --papier:#161c24; --encre:#e6e8eb; --gris:#8b949e; --trait:#252d37;
+          --accent:#2dd4bf; --mouvement:#fb923c; --alerte:#f87171; --mur:#9aa4af; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--fond); color:var(--encre);
+         font:15px/1.45 "Segoe UI", system-ui, sans-serif; }
+  header { display:flex; align-items:baseline; gap:18px; padding:16px 28px; border-bottom:1px solid var(--trait); }
+  header h1 { margin:0; font-size:18px; font-weight:600; letter-spacing:.2px; }
+  header .source { color:var(--gris); font-size:13px; }
+  header .horloge { margin-left:auto; font-variant-numeric:tabular-nums; color:var(--gris); }
+  main { display:grid; grid-template-columns:minmax(420px, 620px) 1fr; gap:28px; padding:24px 28px; }
+  .carte { background:var(--papier); border:1px solid var(--trait); border-radius:10px; padding:18px 20px; }
+
+  /* plan : A en haut, D en bas ; colonne 1 à droite, 4 à gauche (disposition réelle) */
+  .salle { position:relative; padding:34px; }
+  .grille { position:relative; display:grid; grid-template-columns:repeat(4,1fr); aspect-ratio:1;
+            border:2px solid var(--mur); }
+  .case { position:relative; border:1px solid var(--trait); transition:background-color .4s; }
+  .case span { position:absolute; left:6px; top:4px; font-size:12px; color:var(--gris); }
+  .case.vraie { outline:2px dashed #e6e8eb88; outline-offset:-5px; }
+  .rx { position:absolute; font-size:11px; color:var(--gris); background:var(--fond);
+        border:1px solid var(--trait); border-radius:4px; padding:1px 6px; }
+  .rx.alerte { color:var(--alerte); border-color:var(--alerte); }
+  .emetteur { position:absolute; left:50%; top:50%; width:12px; height:12px; margin:-6px 0 0 -6px;
+              border-radius:50%; background:var(--mur); }
+  .emetteur::after { content:"S"; position:absolute; left:16px; top:-3px; font-size:11px; color:var(--gris); }
+  .personne { position:absolute; width:30px; height:30px; margin:-15px 0 0 -15px; border-radius:50%;
+              background:var(--accent); box-shadow:0 0 0 6px #2dd4bf33;
+              transition:left .45s ease-out, top .45s ease-out, background-color .3s, opacity .4s; }
+  .personne.bouge { background:var(--mouvement); box-shadow:0 0 0 6px #fb923c33; }
+  .personne.absente { opacity:0; }
+
+  .grand { font-size:56px; font-weight:600; line-height:1; letter-spacing:1px; }
+  .sous { color:var(--gris); font-size:13px; margin-top:4px; }
+  .barre { height:6px; background:var(--trait); border-radius:3px; margin:12px 0 4px; overflow:hidden; }
+  .barre div { height:100%; background:var(--accent); transition:width .4s; }
+  .ligne { display:flex; justify-content:space-between; padding:6px 0; border-top:1px solid var(--trait); }
+  .ligne:first-child { border-top:none; }
+  .pastille { display:inline-block; padding:2px 10px; border-radius:12px; font-size:13px; background:var(--trait); }
+  .pastille.bouge { background:#fb923c26; color:var(--mouvement); }
+  .pastille.immobile { background:#2dd4bf1f; color:var(--accent); }
+  table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; font-size:13px; }
+  th { text-align:left; color:var(--gris); font-weight:500; padding:4px 0; }
+  td { padding:4px 0; border-top:1px solid var(--trait); }
+  td.alerte { color:var(--alerte); }
+  .colonne { display:flex; flex-direction:column; gap:18px; }
+  .note { color:var(--gris); font-size:12px; }
+  .verite { color:var(--encre); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Chambre 101 · localisation en direct</h1>
+  <span class="source" id="source">connexion…</span>
+  <span class="horloge" id="horloge"></span>
+</header>
+<main>
+  <div class="carte salle">
+    <div class="grille" id="grille"></div>
+    <div class="rx" id="RX4" style="left:6px; top:8px">RX4</div>
+    <div class="rx" id="RX1" style="right:6px; top:8px">RX1</div>
+    <div class="rx" id="RX3" style="left:6px; bottom:8px">RX3</div>
+    <div class="rx" id="RX2" style="right:6px; bottom:8px">RX2</div>
+  </div>
+  <div class="colonne">
+    <div class="carte">
+      <div class="sous">Case détectée</div>
+      <div class="grand" id="case">–</div>
+      <div class="barre"><div id="confiance" style="width:0"></div></div>
+      <div class="sous" id="confiance_txt"></div>
+      <div class="sous verite" id="verite"></div>
+    </div>
+    <div class="carte">
+      <div class="ligne"><span>Activité</span><span class="pastille" id="activite">–</span></div>
+      <div class="ligne"><span>Autres cases possibles</span><span id="top"></span></div>
+    </div>
+    <div class="carte">
+      <table>
+        <thead><tr><th>Récepteur</th><th>Trames/s</th><th>RSSI direct</th><th>RSSI calibration</th><th>Écart</th></tr></thead>
+        <tbody id="rx"></tbody>
+      </table>
+      <p class="note">Un écart de plus de 3 dB veut dire que le montage a bougé depuis la calibration :
+        les positions ne sont alors plus fiables, il faut recalibrer.</p>
+    </div>
+    <p class="note" id="calib"></p>
+  </div>
+</main>
+<script>
+const RX = ["RX1", "RX2", "RX3", "RX4"];
+const grille = document.getElementById("grille");
+const cases = {};
+for (const l of "ABCD") for (let c = 4; c >= 1; c--) {          // colonne 4 à gauche, 1 à droite
+  const d = document.createElement("div");
+  d.className = "case"; d.innerHTML = `<span>${l}${c}</span>`;
+  grille.appendChild(d); cases[l + c] = d;
+}
+const s = document.createElement("div"); s.className = "emetteur"; grille.appendChild(s);
+const pers = document.createElement("div"); pers.className = "personne absente"; grille.appendChild(pers);
+
+function placer(ligne, colonne) {                  // ligne 0..3 = A..D ; colonne 0..3 = repère 1..4
+  pers.style.left = ((3 - colonne + 0.5) / 4 * 100) + "%";
+  pers.style.top = ((ligne + 0.5) / 4 * 100) + "%";
+}
+const fmt = v => v === null || v === undefined ? "–" : v.toFixed(1);
+
+async function rafraichir() {
+  let e;
+  try { e = await (await fetch("/etat", {cache: "no-store"})).json(); }
+  catch { document.getElementById("source").textContent = "serveur arrêté"; return; }
+  if (!e.pret) return;
+  document.getElementById("source").textContent = e.infos.source + (e.infos.fin_rejeu ? " · terminé" : "");
+  document.getElementById("horloge").textContent = new Date(e.t).toLocaleTimeString("fr-FR");
+  document.getElementById("calib").textContent =
+    `Calibration : ${e.infos.calibration.join(", ")} · fenêtre ${e.infos.reglage.fenetre_s} s · ` +
+    `${e.infos.reglage.caracteristiques} · ${e.infos.reglage.modele}`;
+
+  const act = document.getElementById("activite");
+  act.textContent = e.activite;
+  act.className = "pastille " + (e.activite === "en déplacement" ? "bouge" : e.activite === "immobile" ? "immobile" : "");
+
+  for (const [c, d] of Object.entries(cases)) {
+    const p = e.probas ? (e.probas[c] || 0) : 0;
+    d.style.backgroundColor = `rgba(45,212,191,${Math.min(0.75, p * 1.6).toFixed(3)})`;
+    d.classList.toggle("vraie", !!(e.verite && e.verite.detail === c));
+  }
+  if (e.case) {
+    placer(e.position.ligne, e.position.colonne);
+    pers.classList.toggle("absente", e.absent);
+    pers.classList.toggle("bouge", e.activite === "en déplacement");
+    document.getElementById("case").textContent = e.absent ? "–" : e.case;
+    document.getElementById("confiance").style.width = (e.confiance * 100).toFixed(0) + "%";
+    document.getElementById("confiance_txt").textContent = `confiance ${(e.confiance * 100).toFixed(0)} %`;
+    const top = Object.entries(e.probas).sort((a, b) => b[1] - a[1]).slice(1, 4);
+    document.getElementById("top").textContent = top.map(([c, p]) => `${c} ${(p * 100).toFixed(0)} %`).join("  ·  ");
+  }
+  document.getElementById("verite").textContent = e.verite
+    ? `Vraie position (rejeu) : ${e.verite.etiquette === "debout" ? e.verite.detail : e.verite.etiquette + " " + e.verite.detail}` : "";
+
+  document.getElementById("rx").innerHTML = RX.map(rx => {
+    const r = e.rssi[rx], ecart = (r.direct !== null && r.calib !== null && r.calib !== undefined) ? r.direct - r.calib : null;
+    const alerte = ecart !== null && Math.abs(ecart) > 3;
+    document.getElementById(rx).classList.toggle("alerte", alerte || e.fps[rx] < 20);
+    return `<tr><td>${rx}</td><td class="${e.fps[rx] < 20 ? "alerte" : ""}">${e.fps[rx]}</td>` +
+           `<td>${fmt(r.direct)}</td><td>${fmt(r.calib)}</td>` +
+           `<td class="${alerte ? "alerte" : ""}">${ecart === null ? "–" : (ecart > 0 ? "+" : "") + ecart.toFixed(1) + " dB"}</td></tr>`;
+  }).join("");
+}
+setInterval(rafraichir, 250);
+rafraichir();
+</script>
+</body>
+</html>
