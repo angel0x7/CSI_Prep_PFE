@@ -11,6 +11,7 @@ Les RX n'ont pas bougé (à confirmer dans `montage.csv`). La CSI dépend de la 
 | Test | `venv\Scripts\python.exe enregistrer_classe.py test --montage S_milieu` | 20 s | `00_test/` |
 | Pièce vide | `venv\Scripts\python.exe enregistrer_classe.py vide --montage S_milieu` | 60 s | `01_vide/vide_NNN/` |
 | Localisation | `venv\Scripts\python.exe enregistrer_classe.py localisation --sujet P1 --montage S_milieu` | 209 s | `02_localisation/P1/A1-D4_4a3r_NNN/` |
+| Localisation 16 repères | `venv\Scripts\python.exe enregistrer_classe.py localisation --sujet P1 --ordre 1 --montage S_milieu` | 5 min 15 | `02_localisation/P1/ordre1_NNN/` |
 | Respiration | `venv\Scripts\python.exe enregistrer_classe.py respiration --sujet P1 --montage S_milieu` | 7 min 50 | `07_respiration/P1/` |
 | Push | `venv\Scripts\python.exe copier_vers_depot.py CLASSE_2026-12-07_S_milieu` puis git | – | – |
 
@@ -74,3 +75,4 @@ Validation croisée au 07/12 (60 prises) : classe 42 %, groupe 62 %, zone 40 % (
 | 12:51-12:56 | 10_test_aveugle/TEST_001 à 006 | enregistrés avec `test` (copies de `00_test/test_001-006`, CSV recoupés sur 20 s). RX2 encore instable (pertes 11 / 18 / 11 / **55** / 2 / 29 %). Vérité à remplir dans `resultats.csv`. Le modèle répond « assis immobile, Z1 » pour les 6 : probablement un décalage du signal après les resets / changements de batterie (référence pièce vide du matin) → refaire 2 pièces vides avant d'autres tests |
 | après-midi | 01_vide/vide_007, vide_008 | pièces vides après les resets de RX |
 | après-midi | séance chutes : EMPTY_04, 24 chutes (FA_P1_06-13, FA_P2_04-11, FA_P3_01-08), EMPTY_05 | 26/26 complètes. **RX1 très faible sur les chutes de P1** (10 à 77 trames/s sur FA_P1_06-12, sur 90 attendues) et FA_P2_04/06/08/09 ; RX3 souvent 60-80 trames/s. P3 propre. Qualité par RX : `protocole.json` → `csv_decoupe` ; filtrer ou utiliser RX2-RX4 seuls pour les prises où RX1 < 80 trames/s |
+| ~14:05-14:27 | 01_vide/vide_009-011 ; 02_localisation/P1/ordre1_001, ordre2_001, ordre3_001 | localisation 16 repères (même protocole que le 01/12 : 15 s immobile par repère, 5 s de marche ; ordres du plan §6), cette fois avec **S au milieu**. 315 s complets ; pertes ≤ 2,2 % (ordre 1), ≤ 4 % (ordre 2), RX1 6,4 % (ordre 3) ; 90-94 % de trames communes |
