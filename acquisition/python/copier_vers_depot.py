@@ -33,7 +33,8 @@ DOCS = ["README.md", "fiche_seance.md", "montage.csv", "reperes.csv", "sujets.cs
 CODES = {"EMPTY": "vide", "ST": "debout", "SI": "assis", "WA": "marche", "SD": "s-asseoir", "GU": "se-lever",
          "LD": "s-allonger", "FA": "chute", "BS": "s-asseoir-brusque", "PU": "ramasser",
          "LR": "s-allonger-vite", "CR": "s-accroupir", "SF": "s-asseoir-sol"}
-VARIANTE_DEFAUT = {"CLASSE_2026-12-07": "S_position1"}   # campagnes enregistrees sans --montage
+VARIANTE_DEFAUT = {"CLASSE_2026-12-07": "S_position1",            # campagnes enregistrees sans --montage
+                   "CLASSE_2026-12-09": "S_milieu_ancien_firmware"}
 
 
 def jlit(f):
@@ -67,6 +68,8 @@ def detail(p):
     t = p.get("trajet")
     if t:
         return "%s-%s, %d allers %d retours" % (t["de"], t["a"], t["allers"], t["allers"] - 1)
+    if b == "test":
+        return "test de reception %g s" % p.get("duree_scenario_s", 0)
     if b in ("test_aveugle", "position_aveugle"):
         return "%g s, verite non notee" % p.get("duree_scenario_s", 0)
     if b == "position":
@@ -82,6 +85,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("campagne", nargs="?", default="CLASSE_%s" % dt.date.today().isoformat())
     ap.add_argument("--essai", action="store_true", help="affiche ce qui serait copie, sans rien ecrire")
+    ap.add_argument("--avec-tests", action="store_true", help="copie aussi les tests de reception (00_test -> test_NNN)")
     a = ap.parse_args()
     camp = a.campagne
     src = os.path.join(ICI, "data", camp)
@@ -106,7 +110,7 @@ def main():
     for s in glob.glob(os.path.join(src, "**", "summary.json"), recursive=True):
         d = os.path.dirname(s)
         rel = os.path.relpath(d, src).replace("\\", "/")
-        if rel.startswith("00_test") or "_rejets" in rel:
+        if (rel.startswith("00_test") and not a.avec_tests) or "_rejets" in rel:
             continue
         if not complete(d):
             ecart.append(rel)
