@@ -1,0 +1,7 @@
+carte,x_m,y_m,h_m,remarque
+RX3,0,0,0.75-0.80,"coin cote A1 (zone Z1) ; origine ; x vers D, y vers 4. ATTENTION 09/12 : RX1 et RX3 ECHANGES par rapport au 07/12 (RX1 n'arrivait pas a envoyer depuis A1)"
+RX2,0,4,0.75-0.80,coin cote A4 (zone Z2)
+RX1,4,4,0.75-0.80,"coin cote D4 (zone Z3) ; ECHANGE avec RX3 le 09/12"
+RX4,4,0,0.75-0.80,coin cote D1 (zone Z4)
+S,2,2,0.80,"AU CENTRE du carre (meme hauteur que le 07/12)"
+AP,,,,dehors (hors du carre) ; firmware RX binaire WSE1 depuis le 09/12

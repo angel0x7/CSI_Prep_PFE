@@ -1,0 +1,58 @@
+{
+  "bloc": "test_aveugle",
+  "sujet": "",
+  "prise": "TEST_006",
+  "date": "2026-12-07",
+  "montage": "S_milieu",
+  "ordre": null,
+  "trajet": null,
+  "sens": null,
+  "debut_scenario_ms": 1796648134382,
+  "duree_scenario_s": 20,
+  "etapes": [
+    {
+      "etiquette": "test",
+      "duree_s": 20,
+      "detail": "",
+      "consigne": ""
+    }
+  ],
+  "rx": [
+    "RX1",
+    "RX2",
+    "RX3",
+    "RX4"
+  ],
+  "note": "",
+  "classe": "TEST",
+  "origine": "enregistre avec la commande 'test' (00_test/test_006), copie ici et CSV recoupes sur 20 s",
+  "csv_decoupe": {
+    "debut_ms": 1796648134382,
+    "fin_ms": 1796648154382,
+    "par_rx": {
+      "RX1": {
+        "lignes_brutes": 2495,
+        "lignes_gardees": 1616
+      },
+      "RX2": {
+        "lignes_brutes": 1938,
+        "lignes_gardees": 1364
+      },
+      "RX3": {
+        "lignes_brutes": 2702,
+        "lignes_gardees": 1800
+      },
+      "RX4": {
+        "lignes_brutes": 2633,
+        "lignes_gardees": 1802
+      }
+    }
+  },
+  "activite": "aveugle",
+  "detail": "20 s, verite non notee",
+  "variante": "S_milieu",
+  "date_campagne": "2026-12-07",
+  "nb_rx": 4,
+  "nb_personnes": 1,
+  "ancien_chemin": "CLASSE_2026-12-07_S_milieu/10_test_aveugle/TEST_006"
+}

@@ -25,6 +25,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from wisee_csi.channel_model import Room, HumanTrajectory, csi_buffer, STATES  # noqa: E402
 from wisee_csi.parser import format_line_s3  # noqa: E402
+from wisee_csi.binary import encode_paquet, trame_depuis_ligne, MAX_TRAMES  # noqa: E402
 
 DEFAULT_SCENARIO = "empty:10,walk:10,sit:15,stand:5,fall:2,lying:15"
 
@@ -53,6 +54,8 @@ def main():
     ap.add_argument("--out", default=None, help="ecrit aussi les lignes dans ce fichier")
     ap.add_argument("--fast", action="store_true", help="pas d'attente : generation hors ligne")
     ap.add_argument("--no-udp", action="store_true", help="n'envoie rien sur le reseau")
+    ap.add_argument("--binaire", action="store_true",
+                    help="envoie au format binaire WSE1 du firmware (5 trames par paquet, LLTF seul)")
     args = ap.parse_args()
 
     segments = parse_scenario(args.scenario)
@@ -89,6 +92,7 @@ def main():
     n_sent = n_dropped = 0
     k = 0
     seg_i, seg_t0 = 0, 0.0
+    lot = []
     try:
         while True:
             t = k * dt
@@ -114,7 +118,12 @@ def main():
                 delay = target - time.time()
                 if delay > 0:
                     time.sleep(delay)
-            if sock:
+            if sock and args.binaire:
+                lot.append(trame_depuis_ligne(line))
+                if len(lot) == MAX_TRAMES:
+                    sock.sendto(encode_paquet(1, lot), (args.host, args.port))
+                    lot = []
+            elif sock:
                 sock.sendto((line + "\n").encode("ascii"), (args.host, args.port))
             if out:
                 out.write(line + "\n")

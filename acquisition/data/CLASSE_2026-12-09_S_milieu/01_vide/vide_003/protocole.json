@@ -1,0 +1,27 @@
+{
+  "bloc": "vide",
+  "sujet": "",
+  "prise": "vide_003",
+  "date": "2026-12-09",
+  "montage": "S_milieu",
+  "ordre": null,
+  "trajet": null,
+  "sens": null,
+  "debut_scenario_ms": 1796813914745,
+  "duree_scenario_s": 60,
+  "etapes": [
+    {
+      "etiquette": "vide",
+      "duree_s": 60,
+      "detail": "",
+      "consigne": ""
+    }
+  ],
+  "rx": [
+    "RX1",
+    "RX2",
+    "RX3",
+    "RX4"
+  ],
+  "note": ""
+}

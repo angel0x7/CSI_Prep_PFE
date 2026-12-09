@@ -1,0 +1,202 @@
+[
+ {
+  "t": 62.7,
+  "type": "posture",
+  "texte": "debout → marche"
+ },
+ {
+  "t": 70.6,
+  "type": "posture",
+  "texte": "marche → debout"
+ },
+ {
+  "t": 70.7,
+  "type": "loc",
+  "texte": "case A1 (zone Z1)"
+ },
+ {
+  "t": 78.1,
+  "type": "loc",
+  "texte": "case D2 (zone Z4)"
+ },
+ {
+  "t": 80.8,
+  "type": "loc",
+  "texte": "case B1 (zone Z1)"
+ },
+ {
+  "t": 86.1,
+  "type": "loc",
+  "texte": "case A4 (zone Z2)"
+ },
+ {
+  "t": 89.5,
+  "type": "posture",
+  "texte": "debout → marche"
+ },
+ {
+  "t": 90.1,
+  "type": "posture",
+  "texte": "marche → debout"
+ },
+ {
+  "t": 96.5,
+  "type": "posture",
+  "texte": "debout → assis"
+ },
+ {
+  "t": 102.9,
+  "type": "posture",
+  "texte": "assis → debout"
+ },
+ {
+  "t": 105.4,
+  "type": "loc",
+  "texte": "case A2 (zone Z1)"
+ },
+ {
+  "t": 110.6,
+  "type": "posture",
+  "texte": "debout → marche"
+ },
+ {
+  "t": 111.6,
+  "type": "posture",
+  "texte": "marche → assis"
+ },
+ {
+  "t": 112.6,
+  "type": "posture",
+  "texte": "assis → marche"
+ },
+ {
+  "t": 114.2,
+  "type": "posture",
+  "texte": "marche → debout"
+ },
+ {
+  "t": 115.7,
+  "type": "posture",
+  "texte": "debout → marche"
+ },
+ {
+  "t": 117.3,
+  "type": "posture",
+  "texte": "marche → debout"
+ },
+ {
+  "t": 120.2,
+  "type": "loc",
+  "texte": "case A4 (zone Z2)"
+ },
+ {
+  "t": 127.6,
+  "type": "posture",
+  "texte": "debout → marche"
+ },
+ {
+  "t": 129.5,
+  "type": "posture",
+  "texte": "marche → debout"
+ },
+ {
+  "t": 130.0,
+  "type": "posture",
+  "texte": "debout → marche"
+ },
+ {
+  "t": 133.1,
+  "type": "posture",
+  "texte": "marche → debout"
+ },
+ {
+  "t": 136.7,
+  "type": "posture",
+  "texte": "debout → marche"
+ },
+ {
+  "t": 137.1,
+  "type": "posture",
+  "texte": "marche → debout"
+ },
+ {
+  "t": 137.8,
+  "type": "posture",
+  "texte": "debout → marche"
+ },
+ {
+  "t": 146.2,
+  "type": "posture",
+  "texte": "marche → debout"
+ },
+ {
+  "t": 149.5,
+  "type": "posture",
+  "texte": "debout → marche"
+ },
+ {
+  "t": 149.6,
+  "type": "loc",
+  "texte": "case A2 (zone Z1)"
+ },
+ {
+  "t": 153.6,
+  "type": "posture",
+  "texte": "marche → debout"
+ },
+ {
+  "t": 155.7,
+  "type": "loc",
+  "texte": "case B3 (zone Z2)"
+ },
+ {
+  "t": 156.1,
+  "type": "posture",
+  "texte": "debout → marche"
+ },
+ {
+  "t": 159.5,
+  "type": "loc",
+  "texte": "case A4 (zone Z2)"
+ },
+ {
+  "t": 162.2,
+  "type": "posture",
+  "texte": "marche → debout"
+ },
+ {
+  "t": 162.8,
+  "type": "loc",
+  "texte": "case A2 (zone Z1)"
+ },
+ {
+  "t": 163.2,
+  "type": "posture",
+  "texte": "debout → marche"
+ },
+ {
+  "t": 163.9,
+  "type": "posture",
+  "texte": "marche → debout"
+ },
+ {
+  "t": 165.1,
+  "type": "posture",
+  "texte": "debout → marche"
+ },
+ {
+  "t": 166.2,
+  "type": "posture",
+  "texte": "marche → debout"
+ },
+ {
+  "t": 166.4,
+  "type": "posture",
+  "texte": "debout → marche"
+ },
+ {
+  "t": 169.1,
+  "type": "posture",
+  "texte": "marche → debout"
+ }
+]

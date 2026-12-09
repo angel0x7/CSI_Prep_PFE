@@ -1,0 +1,87 @@
+{
+  "source": "udp:5005 192.168.4.201=RX1 192.168.4.202=RX2 192.168.4.203=RX3 192.168.4.204=RX4",
+  "dir": "C:\\Users\\bouke\\Documents\\ING5\\PFE\\code\\wisee\\data\\CLASSE_2026-12-07_S_milieu\\09_prises\\P1\\SI_P1_02",
+  "note": "SI_P1_02 zone=Z1",
+  "date": "20261207_113534",
+  "receivers": {
+    "RX1": {
+      "frames": 2273,
+      "duration_s": 24.97,
+      "mean_fps": 91.0,
+      "lost": 1,
+      "loss_pct": 0.04,
+      "duplicates": 0,
+      "reordered": 0,
+      "bad_lines": 0,
+      "interval_mean_ms": 10.99,
+      "interval_p95_ms": 23.48,
+      "interval_max_ms": 47.87,
+      "rssi_mean_dbm": -52.0
+    },
+    "RX2": {
+      "frames": 2237,
+      "duration_s": 24.99,
+      "mean_fps": 89.5,
+      "lost": 37,
+      "loss_pct": 1.63,
+      "duplicates": 0,
+      "reordered": 0,
+      "bad_lines": 0,
+      "interval_mean_ms": 11.18,
+      "interval_p95_ms": 24.44,
+      "interval_max_ms": 48.35,
+      "rssi_mean_dbm": -55.0
+    },
+    "RX3": {
+      "frames": 2269,
+      "duration_s": 25.0,
+      "mean_fps": 90.8,
+      "lost": 6,
+      "loss_pct": 0.26,
+      "duplicates": 0,
+      "reordered": 0,
+      "bad_lines": 0,
+      "interval_mean_ms": 11.02,
+      "interval_p95_ms": 23.65,
+      "interval_max_ms": 47.87,
+      "rssi_mean_dbm": -62.9
+    },
+    "RX4": {
+      "frames": 2254,
+      "duration_s": 24.99,
+      "mean_fps": 90.2,
+      "lost": 20,
+      "loss_pct": 0.88,
+      "duplicates": 0,
+      "reordered": 0,
+      "bad_lines": 0,
+      "interval_mean_ms": 11.09,
+      "interval_p95_ms": 24.95,
+      "interval_max_ms": 47.87,
+      "rssi_mean_dbm": -60.1
+    }
+  },
+  "sync": {
+    "receivers": [
+      "RX1",
+      "RX2",
+      "RX3",
+      "RX4"
+    ],
+    "ids_common_to_all": 2209,
+    "ids_emitted_in_common_window": 2273,
+    "common_pct_of_emitted": 97.18,
+    "pc_delay_ms_RX2_vs_RX1": {
+      "median": 0.0,
+      "p95_abs": 10.64
+    },
+    "pc_delay_ms_RX3_vs_RX1": {
+      "median": 0.0,
+      "p95_abs": 10.96
+    },
+    "pc_delay_ms_RX4_vs_RX1": {
+      "median": 0.0,
+      "p95_abs": 15.86
+    }
+  }
+}

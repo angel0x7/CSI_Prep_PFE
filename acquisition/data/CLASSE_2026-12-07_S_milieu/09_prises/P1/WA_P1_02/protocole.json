@@ -1,0 +1,60 @@
+{
+  "bloc": "prises",
+  "sujet": "P1",
+  "prise": "WA_P1_02",
+  "classe": "WA",
+  "posture": "Marcher",
+  "zone": "Z3",
+  "sens": null,
+  "consigne_plan": "Marche (allers-retours) dès le début et pendant les 20 s.",
+  "date": "2026-12-07",
+  "montage": "S_milieu",
+  "debut_scenario_ms": 1796639350604,
+  "duree_scenario_s": 20.0,
+  "top_action_s": null,
+  "csv_decoupe": {
+    "debut_ms": 1796639350604,
+    "fin_ms": 1796639370604,
+    "par_rx": {
+      "RX1": {
+        "lignes_brutes": 2069,
+        "lignes_gardees": 1614
+      },
+      "RX2": {
+        "lignes_brutes": 2056,
+        "lignes_gardees": 1605
+      },
+      "RX3": {
+        "lignes_brutes": 2064,
+        "lignes_gardees": 1610
+      },
+      "RX4": {
+        "lignes_brutes": 2005,
+        "lignes_gardees": 1556
+      }
+    },
+    "remarque": "RXn.csv recoupes sur la duree de la prise ; RXn.txt et summary.json = enregistrement brut complet"
+  },
+  "etapes": [
+    {
+      "etiquette": "marche",
+      "duree_s": 20.0,
+      "detail": "Z3",
+      "consigne": "Marchez"
+    }
+  ],
+  "rx": [
+    "RX1",
+    "RX2",
+    "RX3",
+    "RX4"
+  ],
+  "note": "",
+  "zone_cases": [
+    "C3",
+    "C4",
+    "D3",
+    "D4"
+  ],
+  "zone_def": "cote RX3 : C3 C4 D3 D4"
+}

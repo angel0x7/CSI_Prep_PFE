@@ -1,0 +1,7 @@
+carte,x_m,y_m,h_m,remarque
+RX1,0,0,,coin cote A1 (zone Z1) ; origine
+RX2,,,,coin cote A4 (zone Z2)
+RX3,,,,coin cote D4 (zone Z3)
+RX4,,,,coin cote D1 (zone Z4)
+S,,,,"AU CENTRE du carre, ~1-1,2 m de haut (changement par rapport a CLASSE_2026-12-07)"
+AP,,,,dehors (hors du carre)

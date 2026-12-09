@@ -1,0 +1,65 @@
+{
+  "source": "udp:5005 192.168.4.201=RX1 192.168.4.202=RX2 192.168.4.203=RX3 192.168.4.204=RX4",
+  "dir": "..\\data\\CLASSE_2026-12-09_S_milieu\\00_test\\test_005",
+  "note": "test test_005",
+  "date": "20261209_105001",
+  "receivers": {
+    "RX1": {
+      "frames": 0,
+      "duration_s": 0.0,
+      "mean_fps": 0.0,
+      "lost": 0,
+      "loss_pct": 0.0,
+      "duplicates": 0,
+      "reordered": 0,
+      "bad_lines": 0,
+      "interval_mean_ms": 0.0,
+      "interval_p95_ms": 0.0,
+      "interval_max_ms": 0.0,
+      "rssi_mean_dbm": null
+    },
+    "RX2": {
+      "frames": 2549,
+      "duration_s": 29.82,
+      "mean_fps": 85.5,
+      "lost": 160,
+      "loss_pct": 5.91,
+      "duplicates": 0,
+      "reordered": 0,
+      "bad_lines": 0,
+      "interval_mean_ms": 11.7,
+      "interval_p95_ms": 30.72,
+      "interval_max_ms": 648.92,
+      "rssi_mean_dbm": -54.2
+    },
+    "RX3": {
+      "frames": 2559,
+      "duration_s": 29.75,
+      "mean_fps": 86.0,
+      "lost": 149,
+      "loss_pct": 5.5,
+      "duplicates": 0,
+      "reordered": 0,
+      "bad_lines": 0,
+      "interval_mean_ms": 11.63,
+      "interval_p95_ms": 24.31,
+      "interval_max_ms": 663.25,
+      "rssi_mean_dbm": -54.4
+    },
+    "RX4": {
+      "frames": 2525,
+      "duration_s": 29.75,
+      "mean_fps": 84.9,
+      "lost": 184,
+      "loss_pct": 6.79,
+      "duplicates": 0,
+      "reordered": 0,
+      "bad_lines": 0,
+      "interval_mean_ms": 11.79,
+      "interval_p95_ms": 17.55,
+      "interval_max_ms": 658.9,
+      "rssi_mean_dbm": -63.0
+    }
+  },
+  "sync": {}
+}

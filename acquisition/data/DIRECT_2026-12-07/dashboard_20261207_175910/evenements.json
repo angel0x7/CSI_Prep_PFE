@@ -1,0 +1,42 @@
+[
+ {
+  "t": 13.3,
+  "type": "posture",
+  "texte": "debout → marche"
+ },
+ {
+  "t": 18.9,
+  "type": "posture",
+  "texte": "marche → debout"
+ },
+ {
+  "t": 24.4,
+  "type": "info",
+  "texte": "calibration terminée : la personne peut entrer"
+ },
+ {
+  "t": 26.6,
+  "type": "loc",
+  "texte": "case A4 (zone Z2)"
+ },
+ {
+  "t": 26.9,
+  "type": "posture",
+  "texte": "debout → marche"
+ },
+ {
+  "t": 28.0,
+  "type": "posture",
+  "texte": "marche → debout"
+ },
+ {
+  "t": 30.1,
+  "type": "posture",
+  "texte": "debout → marche"
+ },
+ {
+  "t": 30.5,
+  "type": "posture",
+  "texte": "marche → debout"
+ }
+]

@@ -1,0 +1,60 @@
+{
+  "bloc": "prises",
+  "sujet": "P1",
+  "prise": "SI_P1_03",
+  "classe": "SI",
+  "posture": "Assis immobile",
+  "zone": "Z4",
+  "sens": null,
+  "consigne_plan": "Déjà assis avant le lancement, ne bouge pas pendant 20 s (respire normalement).",
+  "date": "2026-12-07",
+  "montage": "S_milieu",
+  "debut_scenario_ms": 1796640031770,
+  "duree_scenario_s": 20.0,
+  "top_action_s": null,
+  "csv_decoupe": {
+    "debut_ms": 1796640031770,
+    "fin_ms": 1796640051770,
+    "par_rx": {
+      "RX1": {
+        "lignes_brutes": 2159,
+        "lignes_gardees": 1703
+      },
+      "RX2": {
+        "lignes_brutes": 2135,
+        "lignes_gardees": 1690
+      },
+      "RX3": {
+        "lignes_brutes": 2137,
+        "lignes_gardees": 1687
+      },
+      "RX4": {
+        "lignes_brutes": 2119,
+        "lignes_gardees": 1667
+      }
+    },
+    "remarque": "RXn.csv recoupes sur la duree de la prise ; RXn.txt et summary.json = enregistrement brut complet"
+  },
+  "etapes": [
+    {
+      "etiquette": "assis",
+      "duree_s": 20.0,
+      "detail": "Z4",
+      "consigne": "Restez assis, immobile"
+    }
+  ],
+  "rx": [
+    "RX1",
+    "RX2",
+    "RX3",
+    "RX4"
+  ],
+  "note": "",
+  "zone_cases": [
+    "C1",
+    "C2",
+    "D1",
+    "D2"
+  ],
+  "zone_def": "cote RX4 : C1 C2 D1 D2"
+}

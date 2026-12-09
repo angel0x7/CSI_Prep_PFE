@@ -1,0 +1,72 @@
+{
+  "bloc": "prises",
+  "sujet": "P1",
+  "prise": "FA_P1_04",
+  "classe": "FA",
+  "posture": "Chute",
+  "zone": "Z3",
+  "sens": "avant",
+  "consigne_plan": "Debout immobile → chute en avant sur le matelas vers 8-10 s → reste au sol jusqu'à la fin.",
+  "date": "2026-12-07",
+  "montage": "S_milieu",
+  "debut_scenario_ms": 1796639922334,
+  "duree_scenario_s": 20.0,
+  "top_action_s": 8,
+  "csv_decoupe": {
+    "debut_ms": 1796639922334,
+    "fin_ms": 1796639942334,
+    "par_rx": {
+      "RX1": {
+        "lignes_brutes": 2269,
+        "lignes_gardees": 1815
+      },
+      "RX2": {
+        "lignes_brutes": 2243,
+        "lignes_gardees": 1798
+      },
+      "RX3": {
+        "lignes_brutes": 2266,
+        "lignes_gardees": 1812
+      },
+      "RX4": {
+        "lignes_brutes": 2258,
+        "lignes_gardees": 1805
+      }
+    },
+    "remarque": "RXn.csv recoupes sur la duree de la prise ; RXn.txt et summary.json = enregistrement brut complet"
+  },
+  "etapes": [
+    {
+      "etiquette": "debout",
+      "duree_s": 8,
+      "detail": "Z3/avant",
+      "consigne": ""
+    },
+    {
+      "etiquette": "chute",
+      "duree_s": 3,
+      "detail": "Z3/avant",
+      "consigne": "Chutez vers l'avant"
+    },
+    {
+      "etiquette": "au_sol",
+      "duree_s": 9.0,
+      "detail": "Z3/avant",
+      "consigne": ""
+    }
+  ],
+  "rx": [
+    "RX1",
+    "RX2",
+    "RX3",
+    "RX4"
+  ],
+  "note": "",
+  "zone_cases": [
+    "C3",
+    "C4",
+    "D3",
+    "D4"
+  ],
+  "zone_def": "cote RX3 : C3 C4 D3 D4"
+}

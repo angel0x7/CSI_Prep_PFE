@@ -1,0 +1,7 @@
+test,heure,pred_classe,pred_nom,conf_classe,pred_groupe,pred_zone,conf_zone,voisins,vrai_classe,vrai_zone,classe_ok,groupe_ok,zone_ok,pertes_max_pct
+aveugle_001,12:51:15,SI,assis immobile,0.45,immobile,Z1,1.0,SI_P2_01 FA_P1_03 LD_P2_02,,,,,,11.0
+aveugle_002,12:52:02,SI,assis immobile,0.41,immobile,Z1,1.0,SI_P2_01 FA_P1_03 LD_P2_02,,,,,,17.6
+aveugle_003,12:53:02,SI,assis immobile,1.0,immobile,Z1,1.0,SI_P2_01 SI_P2_04 SI_P2_02,,,,,,10.7
+aveugle_004,12:53:46,SI,assis immobile,0.41,immobile,Z1,1.0,SI_P2_01 FA_P1_03 LD_P2_02,,,,,,55.5
+aveugle_005,12:54:52,SI,assis immobile,0.4,immobile,Z1,1.0,SI_P2_01 FA_P1_03 vide_003,,,,,,1.6
+aveugle_006,12:55:34,SI,assis immobile,0.72,immobile,Z1,1.0,SI_P2_01 LD_P2_02 SI_P2_04,,,,,,28.5

@@ -1,0 +1,4 @@
+debut_ms,fin_ms,debut_s,fin_s,etiquette,detail
+1796639435405,1796639443405,0.0,8.0,debout,Z4/cote
+1796639443405,1796639446405,8.0,11.0,chute,Z4/cote
+1796639446405,1796639455405,11.0,20.0,au_sol,Z4/cote

@@ -1,0 +1,207 @@
+{
+  "bloc": "position",
+  "sujet": "",
+  "prise": "positions16_001",
+  "date": "2026-12-09",
+  "montage": "S_milieu",
+  "ordre": null,
+  "trajet": null,
+  "sens": null,
+  "debut_scenario_ms": 1796817004136,
+  "duree_scenario_s": 315.0,
+  "etapes": [
+    {
+      "etiquette": "position",
+      "duree_s": 15.0,
+      "detail": "01",
+      "consigne": "Immobile"
+    },
+    {
+      "etiquette": "deplacement",
+      "duree_s": 5,
+      "detail": "01>02",
+      "consigne": "Changez de case"
+    },
+    {
+      "etiquette": "position",
+      "duree_s": 15.0,
+      "detail": "02",
+      "consigne": "Stop, immobile"
+    },
+    {
+      "etiquette": "deplacement",
+      "duree_s": 5,
+      "detail": "02>03",
+      "consigne": "Changez de case"
+    },
+    {
+      "etiquette": "position",
+      "duree_s": 15.0,
+      "detail": "03",
+      "consigne": "Stop, immobile"
+    },
+    {
+      "etiquette": "deplacement",
+      "duree_s": 5,
+      "detail": "03>04",
+      "consigne": "Changez de case"
+    },
+    {
+      "etiquette": "position",
+      "duree_s": 15.0,
+      "detail": "04",
+      "consigne": "Stop, immobile"
+    },
+    {
+      "etiquette": "deplacement",
+      "duree_s": 5,
+      "detail": "04>05",
+      "consigne": "Changez de case"
+    },
+    {
+      "etiquette": "position",
+      "duree_s": 15.0,
+      "detail": "05",
+      "consigne": "Stop, immobile"
+    },
+    {
+      "etiquette": "deplacement",
+      "duree_s": 5,
+      "detail": "05>06",
+      "consigne": "Changez de case"
+    },
+    {
+      "etiquette": "position",
+      "duree_s": 15.0,
+      "detail": "06",
+      "consigne": "Stop, immobile"
+    },
+    {
+      "etiquette": "deplacement",
+      "duree_s": 5,
+      "detail": "06>07",
+      "consigne": "Changez de case"
+    },
+    {
+      "etiquette": "position",
+      "duree_s": 15.0,
+      "detail": "07",
+      "consigne": "Stop, immobile"
+    },
+    {
+      "etiquette": "deplacement",
+      "duree_s": 5,
+      "detail": "07>08",
+      "consigne": "Changez de case"
+    },
+    {
+      "etiquette": "position",
+      "duree_s": 15.0,
+      "detail": "08",
+      "consigne": "Stop, immobile"
+    },
+    {
+      "etiquette": "deplacement",
+      "duree_s": 5,
+      "detail": "08>09",
+      "consigne": "Changez de case"
+    },
+    {
+      "etiquette": "position",
+      "duree_s": 15.0,
+      "detail": "09",
+      "consigne": "Stop, immobile"
+    },
+    {
+      "etiquette": "deplacement",
+      "duree_s": 5,
+      "detail": "09>10",
+      "consigne": "Changez de case"
+    },
+    {
+      "etiquette": "position",
+      "duree_s": 15.0,
+      "detail": "10",
+      "consigne": "Stop, immobile"
+    },
+    {
+      "etiquette": "deplacement",
+      "duree_s": 5,
+      "detail": "10>11",
+      "consigne": "Changez de case"
+    },
+    {
+      "etiquette": "position",
+      "duree_s": 15.0,
+      "detail": "11",
+      "consigne": "Stop, immobile"
+    },
+    {
+      "etiquette": "deplacement",
+      "duree_s": 5,
+      "detail": "11>12",
+      "consigne": "Changez de case"
+    },
+    {
+      "etiquette": "position",
+      "duree_s": 15.0,
+      "detail": "12",
+      "consigne": "Stop, immobile"
+    },
+    {
+      "etiquette": "deplacement",
+      "duree_s": 5,
+      "detail": "12>13",
+      "consigne": "Changez de case"
+    },
+    {
+      "etiquette": "position",
+      "duree_s": 15.0,
+      "detail": "13",
+      "consigne": "Stop, immobile"
+    },
+    {
+      "etiquette": "deplacement",
+      "duree_s": 5,
+      "detail": "13>14",
+      "consigne": "Changez de case"
+    },
+    {
+      "etiquette": "position",
+      "duree_s": 15.0,
+      "detail": "14",
+      "consigne": "Stop, immobile"
+    },
+    {
+      "etiquette": "deplacement",
+      "duree_s": 5,
+      "detail": "14>15",
+      "consigne": "Changez de case"
+    },
+    {
+      "etiquette": "position",
+      "duree_s": 15.0,
+      "detail": "15",
+      "consigne": "Stop, immobile"
+    },
+    {
+      "etiquette": "deplacement",
+      "duree_s": 5,
+      "detail": "15>16",
+      "consigne": "Changez de case"
+    },
+    {
+      "etiquette": "position",
+      "duree_s": 15.0,
+      "detail": "16",
+      "consigne": "Stop, immobile"
+    }
+  ],
+  "rx": [
+    "RX1",
+    "RX2",
+    "RX3",
+    "RX4"
+  ],
+  "note": ""
+}

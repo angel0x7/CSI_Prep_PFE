@@ -1,0 +1,4 @@
+debut_ms,fin_ms,debut_s,fin_s,etiquette,detail
+1796640183380,1796640191380,0.0,8.0,assis,centre
+1796640191380,1796640195380,8.0,12.0,se_lever,centre
+1796640195380,1796640203380,12.0,20.0,debout,centre

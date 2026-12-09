@@ -1,0 +1,67 @@
+{
+  "bloc": "prises",
+  "sujet": "P2",
+  "prise": "ST_P2_01",
+  "classe": "ST",
+  "posture": "Debout immobile",
+  "zone": "Z2",
+  "sens": null,
+  "consigne_plan": "Déjà debout avant le lancement, ne bouge pas pendant 20 s (respire normalement).",
+  "date": "2026-12-07",
+  "montage": "S_milieu",
+  "debut_scenario_ms": 1796640717542,
+  "duree_scenario_s": 20.0,
+  "top_action_s": null,
+  "csv_decoupe": {
+    "debut_ms": 1796640717542,
+    "fin_ms": 1796640737542,
+    "par_rx": {
+      "RX1": {
+        "lignes_brutes": 2272,
+        "lignes_gardees": 1818
+      },
+      "RX2": {
+        "lignes_brutes": 2235,
+        "lignes_gardees": 1788
+      },
+      "RX3": {
+        "lignes_brutes": 2259,
+        "lignes_gardees": 1808
+      },
+      "RX4": {
+        "lignes_brutes": 2263,
+        "lignes_gardees": 1812
+      }
+    },
+    "remarque": "RXn.csv recoupes sur la duree de la prise ; RXn.txt et summary.json = enregistrement brut complet"
+  },
+  "etapes": [
+    {
+      "etiquette": "debout",
+      "duree_s": 20.0,
+      "detail": "Z2",
+      "consigne": "Restez debout, immobile"
+    }
+  ],
+  "rx": [
+    "RX1",
+    "RX2",
+    "RX3",
+    "RX4"
+  ],
+  "note": "",
+  "zone_cases": [
+    "A3",
+    "A4",
+    "B3",
+    "B4"
+  ],
+  "zone_def": "cote RX2 : A3 A4 B3 B4",
+  "activite": "debout",
+  "detail": "Debout immobile",
+  "variante": "S_milieu",
+  "date_campagne": "2026-12-07",
+  "nb_rx": 4,
+  "nb_personnes": 1,
+  "ancien_chemin": "CLASSE_2026-12-07_S_milieu/09_prises/P2/ST_P2_01"
+}

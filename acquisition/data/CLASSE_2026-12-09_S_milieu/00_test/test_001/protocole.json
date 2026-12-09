@@ -1,0 +1,27 @@
+{
+  "bloc": "test",
+  "sujet": "",
+  "prise": "test_001",
+  "date": "2026-12-09",
+  "montage": "S_milieu",
+  "ordre": null,
+  "trajet": null,
+  "sens": null,
+  "debut_scenario_ms": 1796807398368,
+  "duree_scenario_s": 20,
+  "etapes": [
+    {
+      "etiquette": "test",
+      "duree_s": 20,
+      "detail": "",
+      "consigne": ""
+    }
+  ],
+  "rx": [
+    "RX1",
+    "RX2",
+    "RX3",
+    "RX4"
+  ],
+  "note": ""
+}

@@ -1,0 +1,87 @@
+{
+  "source": "udp:5005 192.168.4.201=RX1 192.168.4.202=RX2 192.168.4.203=RX3 192.168.4.204=RX4",
+  "dir": "..\\data\\CLASSE_2026-12-09_S_milieu\\01_vide\\vide_008",
+  "note": "vide vide_008",
+  "date": "20261209_135020",
+  "receivers": {
+    "RX1": {
+      "frames": 6357,
+      "duration_s": 69.95,
+      "mean_fps": 90.9,
+      "lost": 13,
+      "loss_pct": 0.2,
+      "duplicates": 0,
+      "reordered": 0,
+      "bad_lines": 0,
+      "interval_mean_ms": 11.01,
+      "interval_p95_ms": 55.2,
+      "interval_max_ms": 73.3,
+      "rssi_mean_dbm": -51.4
+    },
+    "RX2": {
+      "frames": 6336,
+      "duration_s": 70.0,
+      "mean_fps": 90.5,
+      "lost": 35,
+      "loss_pct": 0.55,
+      "duplicates": 0,
+      "reordered": 0,
+      "bad_lines": 0,
+      "interval_mean_ms": 11.05,
+      "interval_p95_ms": 55.34,
+      "interval_max_ms": 76.63,
+      "rssi_mean_dbm": -58.0
+    },
+    "RX3": {
+      "frames": 6314,
+      "duration_s": 69.99,
+      "mean_fps": 90.2,
+      "lost": 60,
+      "loss_pct": 0.94,
+      "duplicates": 0,
+      "reordered": 0,
+      "bad_lines": 0,
+      "interval_mean_ms": 11.09,
+      "interval_p95_ms": 57.34,
+      "interval_max_ms": 87.5,
+      "rssi_mean_dbm": -48.2
+    },
+    "RX4": {
+      "frames": 6271,
+      "duration_s": 69.96,
+      "mean_fps": 89.6,
+      "lost": 100,
+      "loss_pct": 1.57,
+      "duplicates": 0,
+      "reordered": 0,
+      "bad_lines": 0,
+      "interval_mean_ms": 11.16,
+      "interval_p95_ms": 58.43,
+      "interval_max_ms": 108.59,
+      "rssi_mean_dbm": -52.1
+    }
+  },
+  "sync": {
+    "receivers": [
+      "RX1",
+      "RX2",
+      "RX3",
+      "RX4"
+    ],
+    "ids_common_to_all": 6197,
+    "ids_emitted_in_common_window": 6369,
+    "common_pct_of_emitted": 97.3,
+    "pc_delay_ms_RX2_vs_RX1": {
+      "median": -10.78,
+      "p95_abs": 35.69
+    },
+    "pc_delay_ms_RX3_vs_RX1": {
+      "median": 11.56,
+      "p95_abs": 42.27
+    },
+    "pc_delay_ms_RX4_vs_RX1": {
+      "median": -1.0,
+      "p95_abs": 49.29
+    }
+  }
+}

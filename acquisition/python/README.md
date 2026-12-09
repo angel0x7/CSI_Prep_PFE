@@ -1,26 +1,39 @@
-# WISEE – chaîne d'acquisition et d'analyse CSI (v0.1)
+# WISEE – scripts d'acquisition, d'export et d'outillage
 
-Première brique logicielle de WISEE. Elle reçoit le flux CSI d'un ESP32-S3, le contrôle, l'enregistre et l'analyse.
-Elle fonctionne **dès aujourd'hui sans matériel** grâce à un simulateur. Le jour où les cartes arrivent,
-on remplace le simulateur par le vrai ESP32 sans rien changer d'autre.
+Tous les scripts Python de la partie acquisition. Sur le PC d'acquisition, une copie de travail se trouve dans
+`PFE\code\wisee\` (avec son `venv`) ; ce dossier-ci est la version de référence versionnée.
 
 ```
- [ESP32-S3 csi_recv] --série 2000000--\
-                                      >--> record_csi.py --> data/session_*.txt --> analyze_session.py --> reports/
- [simulate_esp32.py] -----UDP--------/                                                    (figures + rapport)
+ RX1..RX4 ──UDP (WSE1 binaire ou texte)──► record_multi.py ──► RXn.txt (lignes CSI_DATA) ──► export_csv.py ──► RXn.csv
+                                              ▲                                                     (129 colonnes)
+                         enregistrer_classe.py (scénarios guidés, voix, labels.csv, protocole.json)
+                                              │
+                         copier_vers_depot.py ──► acquisition/data/<date>/[<variante>/]<activité>_<NNN>/ ──► index_data.py
 ```
 
 ## Fichiers
 
 | Fichier | Rôle |
 |---|---|
-| `wisee_csi/parser.py` | Décode les lignes `CSI_DATA` du firmware officiel **espressif/esp-csi**. Gère le format ESP32/S3 (25 champs) et le format C5/C6 (15 champs), et la convention [imaginaire, réel] par sous-porteuse |
-| `wisee_csi/metrics.py` | Indicateurs de qualité : trames/s, pertes, doublons et désordre (via le compteur `id` de l'émetteur), régularité, qualité par sous-porteuse, indice de mouvement |
-| `wisee_csi/channel_model.py` | Modèle de canal **synthétique** du simulateur : trajets multiples, personne (marche, respiration, chute), porteuses nulles, bruit, quantification |
-| `simulate_esp32.py` | Faux ESP32-S3. Envoie en UDP des lignes au **format exact** de `csi_recv` (HT40, 192 sous-porteuses, 100 trames/s) selon un scénario, et écrit la vérité terrain |
-| `record_csi.py` | Enregistreur depuis l'UDP, le port série (vrai ESP32) ou un fichier. Statistiques en direct, session horodatée et résumé JSON |
-| `analyze_session.py` | Analyse hors ligne. Produit 5 figures et un `report.md` chiffré |
-| `tests/test_parser.py` | Tests unitaires, dont un sur la ligne d'exemple officielle du README d'esp-csi |
+| **Enregistrement** | |
+| `record_multi.py` | Enregistre N récepteurs (UDP ou série) ; accepte le format binaire WSE1 (firmware du 09/12) et l'ancien texte ; trames/s, pertes, synchronisation, export CSV |
+| `enregistrer_classe.py` | Séances guidées : `test`, `vide`, `localisation`, `prises` (plan `ORDRE_PRISES_*.md`), `aveugle`, `position`… avec annonces vocales, `labels.csv` et `protocole.json` |
+| `copier_vers_depot.py` | Copie une campagne du PC vers `acquisition/data/` au format du dépôt (numéros à la suite, ancienne prise reconnue) ; `--avec-tests` pour les tests de réception |
+| `export_csv.py` | `.txt` bruts -> `RXn.csv` (format équipe IA) |
+| **Format et décodage** | |
+| `wisee_csi/binary.py` | Format binaire WSE1 : `decode_paquet`, `lignes_depuis_datagramme` (à utiliser aussi dans `temps_reel.py`) |
+| `wisee_csi/parser.py` | Décode les lignes `CSI_DATA` (format ESP32-S3 et C5/C6) |
+| `wisee_csi/metrics.py`, `channel_model.py` | Indicateurs de qualité ; modèle de canal du simulateur |
+| **Données** | |
+| `index_data.py` | Régénère `data/index.csv` (une ligne par prise, toutes dates) |
+| `reorganiser_data.py` | Réorganisation du 09/12/2026 (exécutée une fois, gardée pour mémoire) |
+| `modele_prises.py` | Petit modèle de test (k plus proches voisins, numpy seul) appris sur les prises courtes |
+| **Réseau et diagnostic** | |
+| `diag_udp.py` | Envoie `WISEE_HELLO` à un RX et affiche les datagrammes reçus (taille, décodables ?) pendant 10 s |
+| `audit_reseau.ps1` | Audit Windows : interface Wi-Fi, routes, pings des RX, appareils sur WISEE_CSI, Wi-Fi environnants, déconnexions |
+| `simulate_esp32.py` | Faux ESP32-S3 en UDP (`--binaire` pour le format WSE1) ; permet de tout tester sans carte |
+| `record_csi.py`, `analyze_session.py`, `compare_sessions.py` | Outils de la v0.1 (1 récepteur, série) |
+| `tests/` | `python -m unittest discover tests` : parseur, format binaire (dont équivalence sur de vraies trames), module C du firmware, chaîne UDP de bout en bout |
 
 ## Installation (Windows, PowerShell) : **Python 3.12** pour tout le groupe
 

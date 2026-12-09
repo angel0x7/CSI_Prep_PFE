@@ -1,0 +1,74 @@
+{
+  "bloc": "prises",
+  "sujet": "P3",
+  "prise": "FA_P3_08",
+  "classe": "FA",
+  "posture": "Chute vers l'arrière",
+  "zone": "centre",
+  "sens": "arriere",
+  "zone_cases": [],
+  "zone_def": "a cote de l'emetteur S (>= 50 cm)",
+  "consigne_plan": "Chute en arrière",
+  "date": "2026-12-07",
+  "montage": "S_milieu",
+  "debut_scenario_ms": 1796651644680,
+  "duree_scenario_s": 20.0,
+  "top_action_s": 8,
+  "csv_decoupe": {
+    "debut_ms": 1796651644680,
+    "fin_ms": 1796651664680,
+    "par_rx": {
+      "RX1": {
+        "lignes_brutes": 2260,
+        "lignes_gardees": 1809
+      },
+      "RX2": {
+        "lignes_brutes": 2216,
+        "lignes_gardees": 1796
+      },
+      "RX3": {
+        "lignes_brutes": 2202,
+        "lignes_gardees": 1755
+      },
+      "RX4": {
+        "lignes_brutes": 2240,
+        "lignes_gardees": 1792
+      }
+    },
+    "remarque": "RXn.csv recoupes sur la duree de la prise ; RXn.txt et summary.json = enregistrement brut complet"
+  },
+  "etapes": [
+    {
+      "etiquette": "debout",
+      "duree_s": 8,
+      "detail": "centre/arriere",
+      "consigne": ""
+    },
+    {
+      "etiquette": "chute",
+      "duree_s": 3,
+      "detail": "centre/arriere",
+      "consigne": "Chutez vers l'arrière"
+    },
+    {
+      "etiquette": "au_sol",
+      "duree_s": 9.0,
+      "detail": "centre/arriere",
+      "consigne": ""
+    }
+  ],
+  "rx": [
+    "RX1",
+    "RX2",
+    "RX3",
+    "RX4"
+  ],
+  "note": "",
+  "activite": "chute",
+  "detail": "Chute vers l'arrière",
+  "variante": "S_milieu",
+  "date_campagne": "2026-12-07",
+  "nb_rx": 4,
+  "nb_personnes": 1,
+  "ancien_chemin": "CLASSE_2026-12-07_S_milieu/09_prises/P3/FA_P3_08"
+}
