@@ -13,11 +13,12 @@ acquisition/
 ├── python/              enregistrement et export
 │   ├── record_multi.py  enregistre N récepteurs (--udp ou --serial) et exporte les CSV
 │   ├── export_csv.py    convertit des sessions brutes (.txt) en CSV au format de l'équipe IA
-│   ├── enregistrer_dataset.ps1, indexer_dataset.py   prises du dataset en boucle + index.csv
+│   ├── enregistrer_classe.py   séances guidées (voix, labels) ; copier_vers_depot.py -> data/
+│   ├── index_data.py    régénère data/index.csv ; modele_prises.py   petit modèle de test (kNN)
 │   ├── record_csi.py, analyze_session.py, compare_sessions.py, simulate_esp32.py
 │   ├── wisee_csi/       parser des lignes CSI_DATA, métriques, modèle de canal du simulateur
 │   └── tests/
-└── data/                nos sessions (CSV uniquement)
+└── data/                nos prises : data/<date>/[<variante>/]<activité>_<NNN>/  + index.csv (voir data/README.md)
 ```
 
 ## Le système
@@ -53,17 +54,18 @@ timestamp_ms, v0, v1, ..., v127
   - En 40 MHz, l'ESP32-S3 fournit le LLTF dans l'ordre −32..31 : `export_csv.py` remet les deux moitiés dans l'ordre standard.
 - **Un fichier par récepteur.** Pour aligner les 4 récepteurs trame par trame, utiliser le numéro de trame de S, présent dans les `.txt`.
 
-## Sessions disponibles (`data/`)
+## Données (`data/`)
 
-| Campagne | Matériel | Sessions |
-|---|---|---|
-| `2026-10-14_1RX` | 1 récepteur, liaison série | essais techniques, puis vide / marche / assis, avec gain libre (P1–P3) et gain figé (T2.1–T2.3) |
-| `2026-10-14_2RX` | 2 récepteurs, S au centre | L1 vide, L2 marche entre S et RX1, L3 marche entre S et RX2, L1bis vide |
-| `2026-10-21_soutenance_inter` | 2 récepteurs | D1 personne immobile, D2 allers-retours (60 s), passage devant le jury + répétition |
-| `2026-11-04_3RX_UDP` | **3 récepteurs sans fil (UDP)**, S et point d'accès au centre, RX1–RX3 éloignés dans la pièce | `test_transport_30s`, `vide` (début perturbé), `vide_sortie_15s` (pièce vraiment vide : référence), `marche_allers-retours` (60 s chacune) |
-| **`DATASET`** | **4 récepteurs en UDP** | **campagne du 10/11 : 294 prises de 8 s rangées en `<activité>/p<nombre de personnes>/prise_NNN` (chute, assis, debout, marche, vide ; 1 à 5 personnes). Pertes Wi-Fi élevées (11-96 %) : lire `data/DATASET/README.md` et la colonne `qualite` de `index.csv` avant usage.** |
+Depuis le 09/12/2026 : **un dossier par date** (`data/AAAA-MM-JJ/`), un sous-dossier quand le montage change
+(`1RX_gain_libre`, `2RX`, `2pers`, `S_milieu`…), et des prises toutes nommées **`<activité>_<NNN>`**
+avec les mêmes fichiers (`RX1-n.csv`, `labels.csv`, `protocole.json`, `summary.json`).
+**`data/index.csv`** liste toutes les prises (activité, zone, nb de RX, qualité, ancien chemin) ; le détail et un exemple
+de lecture sont dans **`data/README.md`**.
 
-Pour les prochaines campagnes, on garde la convention du `DATASET` : `<activité>/p<nombre de personnes>/prise_NNN`, prises enregistrées en boucle avec `python/enregistrer_dataset.ps1`, puis `python/indexer_dataset.py` pour regénérer `index.csv`.
+- `python/index_data.py` : régénère `data/index.csv`.
+- `python/enregistrer_classe.py` : enregistrement des séances (sur le PC d'acquisition).
+- `python/copier_vers_depot.py <campagne>` : copie les prises enregistrées vers `data/` au bon format.
+- `python/reorganiser_data.py` : script de la réorganisation du 09/12 (une seule fois, gardé pour mémoire).
 
 ## Installation Python
 

@@ -1,0 +1,62 @@
+{
+  "bloc": "prises",
+  "sujet": "",
+  "prise": "EMPTY_04",
+  "classe": "EMPTY",
+  "posture": "Pièce vide",
+  "zone": "",
+  "sens": null,
+  "zone_cases": [],
+  "zone_def": "hors du carre",
+  "consigne_plan": "Pièce vide, personne dans le carré",
+  "date": "2026-12-07",
+  "montage": "S_milieu",
+  "debut_scenario_ms": 1796650033019,
+  "duree_scenario_s": 60.0,
+  "top_action_s": null,
+  "csv_decoupe": {
+    "debut_ms": 1796650033019,
+    "fin_ms": 1796650093019,
+    "par_rx": {
+      "RX1": {
+        "lignes_brutes": 5869,
+        "lignes_gardees": 5418
+      },
+      "RX2": {
+        "lignes_brutes": 5819,
+        "lignes_gardees": 5372
+      },
+      "RX3": {
+        "lignes_brutes": 4892,
+        "lignes_gardees": 4605
+      },
+      "RX4": {
+        "lignes_brutes": 5823,
+        "lignes_gardees": 5378
+      }
+    },
+    "remarque": "RXn.csv recoupes sur la duree de la prise ; RXn.txt et summary.json = enregistrement brut complet"
+  },
+  "etapes": [
+    {
+      "etiquette": "vide",
+      "duree_s": 60.0,
+      "detail": "",
+      "consigne": ""
+    }
+  ],
+  "rx": [
+    "RX1",
+    "RX2",
+    "RX3",
+    "RX4"
+  ],
+  "note": "",
+  "activite": "vide",
+  "detail": "Pièce vide",
+  "variante": "S_milieu",
+  "date_campagne": "2026-12-07",
+  "nb_rx": 4,
+  "nb_personnes": 0,
+  "ancien_chemin": "CLASSE_2026-12-07_S_milieu/09_prises/vide/EMPTY_04"
+}
