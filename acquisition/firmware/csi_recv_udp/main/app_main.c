@@ -15,6 +15,10 @@
  *     se connecter a plusieurs au meme point d'acces) ;
  *   - le port serie n'affiche plus que des statistiques toutes les 5 s.
  *
+ * 09/12/2026 : format binaire WSE1 (wisee_paquet.h) : LLTF seul, 5 trames par paquet UDP,
+ *   file de 32 trames qui jette la plus ancienne, raison des deconnexions, pas de 802.11b.
+ *   Ancien format texte : WISEE_FORMAT_TEXTE 1.
+ *
  * A CHANGER AVANT DE FLASHER CHAQUE CARTE : RX_ID (1, 2, 3 ou 4).
  */
 
@@ -35,21 +39,24 @@
 #include "esp_now.h"
 #include "esp_csi_gain_ctrl.h"
 #include "lwip/sockets.h"
+#include "wisee_paquet.h"
 
 /* ======================= REGLAGES ======================= */
-#define RX_ID                   4               /* 1, 2, 3 ou 4 : une valeur par carte */
+#define RX_ID                   1               /* 1, 2, 3 ou 4 : une valeur par carte */
 
 #define WISEE_SSID              "WISEE_CSI"     /* identiques a wisee_ap */
-#define WISEE_PASSWORD          "wisee2026"
+#define WISEE_PASSWORD          "WiseeCsi_0912"   /* identique a wisee_ap */
 #define WISEE_CHANNEL           11              /* meme canal que csi_send */
 #define UDP_PORT                5005            /* port du PC (record_multi.py --udp 5005) */
+#define WISEE_FORMAT_TEXTE      0               /* 0 = binaire WSE1 (09/12/2026) ; 1 = ancienne ligne texte */
 /* ======================================================== */
 
 #define CONFIG_FORCE_GAIN       1
 #define CONFIG_GAIN_CONTROL     1
 
 #define LINE_MAX_LEN            3072            /* une ligne CSI_DATA (384 valeurs) fait ~1,7 ko */
-#define QUEUE_LEN               12
+#define QUEUE_LEN               12              /* format texte : file de lignes */
+#define FILE_TRAMES             32              /* format binaire : ~0,35 s de trames ; pleine -> on jette la plus ancienne */
 
 static const uint8_t CONFIG_CSI_SEND_MAC[] = {0x1a, 0x00, 0x00, 0x00, 0x00, 0x00};
 static const char *TAG = "csi_recv_udp";
@@ -65,13 +72,14 @@ static volatile bool s_connected = false;
 
 /* compteurs pour les statistiques affichees sur le port serie */
 static volatile uint32_t s_csi_count = 0, s_queue_full = 0, s_sent = 0, s_send_err = 0;
+static volatile uint32_t s_jetees_anciennes = 0, s_paquets = 0;
 /* diagnostic : toutes les trames CSI recues (avant le filtre MAC) et la derniere vue */
 static volatile uint32_t s_all_count = 0;
 static volatile int s_last_cwb = -1, s_last_sec = -1;
 static uint8_t s_last_mac[6];
 
 /* ---------- mise en forme rapide de la ligne (sans snprintf par valeur) ---------- */
-static int put_int(char *p, int v)
+__attribute__((unused)) static int put_int(char *p, int v)
 {
     char tmp[12];
     int n = 0, len = 0;
@@ -128,6 +136,47 @@ static void wifi_csi_rx_cb(void *ctx, wifi_csi_info_t *info)
         return;
     }
 
+#if !WISEE_FORMAT_TEXTE
+    /* format binaire : LLTF seul (128 premieres valeurs, ordre brut), valeurs compensees comme avant */
+    static wse_trame_t t;                       /* callback non reentrant (tache Wi-Fi) */
+    t.seq = *(uint32_t *)(info->payload + 15);
+    t.local_timestamp = (uint32_t)rx_ctrl->timestamp;
+    t.sig_len = rx_ctrl->sig_len;
+    t.len_orig = info->len;
+    t.rssi = rx_ctrl->rssi;
+    t.noise_floor = rx_ctrl->noise_floor;
+    t.rate = rx_ctrl->rate;
+    t.sig_mode = rx_ctrl->sig_mode;
+    t.mcs = rx_ctrl->mcs;
+    t.cwb = rx_ctrl->cwb;
+    t.smoothing = rx_ctrl->smoothing;
+    t.not_sounding = rx_ctrl->not_sounding;
+    t.aggregation = rx_ctrl->aggregation;
+    t.stbc = rx_ctrl->stbc;
+    t.fec_coding = rx_ctrl->fec_coding;
+    t.sgi = rx_ctrl->sgi;
+    t.ampdu_cnt = rx_ctrl->ampdu_cnt;
+    t.channel = rx_ctrl->channel;
+    t.secondary_channel = rx_ctrl->secondary_channel;
+    t.ant = rx_ctrl->ant;
+    t.first_word_invalid = info->first_word_invalid;
+    t.n_valeurs = WSE_N_VALEURS;
+    t.reserve[0] = t.reserve[1] = 0;
+    int nv = info->len < WSE_N_VALEURS ? info->len : WSE_N_VALEURS;
+    for (int i = 0; i < WSE_N_VALEURS; i++) {
+        t.valeurs[i] = (i < nv) ? (int16_t)(compensate_gain * info->buf[i]) : 0;
+    }
+    if (xQueueSend(s_queue, &t, 0) != pdTRUE) {
+        static wse_trame_t jetee;               /* file pleine : on jette la PLUS ANCIENNE */
+        xQueueReceive(s_queue, &jetee, 0);
+        s_jetees_anciennes++;
+        if (xQueueSend(s_queue, &t, 0) != pdTRUE) {
+            s_queue_full++;
+        }
+    }
+    return;
+#endif
+
     static csi_line_t line;                     /* callback non reentrant (tache Wi-Fi) */
     uint32_t rx_id = *(uint32_t *)(info->payload + 15);
 
@@ -162,7 +211,14 @@ static void wifi_csi_rx_cb(void *ctx, wifi_csi_info_t *info)
 /* ---------- tache d'envoi UDP ---------- */
 static void udp_task(void *arg)
 {
+#if WISEE_FORMAT_TEXTE
     static csi_line_t item;
+#else
+    static wse_trame_t lot[WSE_TRAMES_PAR_PAQUET];
+    static uint8_t paquet[WSE_TAILLE_MAX];
+    uint8_t n_lot = 0;
+    TickType_t debut_lot = 0;
+#endif
     int sock = socket(AF_INET, SOCK_DGRAM, IPPROTO_IP);
     if (sock < 0) {
         ESP_LOGE(TAG, "socket() a echoue : errno %d", errno);
@@ -180,7 +236,7 @@ static void udp_task(void *arg)
     bool pc_known = false;
     char hello[32];
     TickType_t last_stats = xTaskGetTickCount();
-    uint32_t last_count = 0, last_sent = 0, last_all = 0;
+    uint32_t last_count = 0, last_sent = 0, last_all = 0, last_paquets = 0;
 
     while (1) {
         /* 1) le PC s'est-il annonce ? (lecture non bloquante) */
@@ -198,7 +254,30 @@ static void udp_task(void *arg)
             }
         }
 
-        /* 2) envoi des lignes CSI en attente */
+        /* 2) envoi */
+#if !WISEE_FORMAT_TEXTE
+        if (xQueueReceive(s_queue, &lot[n_lot], pdMS_TO_TICKS(10)) == pdTRUE) {
+            if (n_lot == 0) {
+                debut_lot = xTaskGetTickCount();
+            }
+            n_lot++;
+        }
+        if (n_lot && wse_doit_envoyer(n_lot, (xTaskGetTickCount() - debut_lot) * portTICK_PERIOD_MS)) {
+            if (pc_known && s_connected) {
+                size_t taille = wse_ecrire_paquet(paquet, sizeof(paquet), RX_ID, lot, n_lot);
+                if (sendto(sock, paquet, taille, 0, (struct sockaddr *)&pc, sizeof(pc)) < 0) {
+                    s_send_err++;
+                    if (errno == ENOMEM) {
+                        vTaskDelay(1);          /* tampons lwIP pleins : on laisse respirer */
+                    }
+                } else {
+                    s_sent += n_lot;
+                    s_paquets++;
+                }
+            }
+            n_lot = 0;
+        }
+#else
         if (xQueueReceive(s_queue, &item, pdMS_TO_TICKS(50)) == pdTRUE) {
             if (pc_known && s_connected) {
                 if (sendto(sock, item.data, item.len, 0, (struct sockaddr *)&pc, sizeof(pc)) < 0) {
@@ -211,6 +290,7 @@ static void udp_task(void *arg)
                 }
             }
         }
+#endif
 
         /* 3) statistiques toutes les 5 s sur le port serie */
         if (xTaskGetTickCount() - last_stats >= pdMS_TO_TICKS(5000)) {
@@ -219,6 +299,13 @@ static void udp_task(void *arg)
                      RX_ID, s_connected ? "OK" : "deconnecte", pc_known ? inet_ntoa(pc.sin_addr) : "inconnu (pas de HELLO)",
                      (s_csi_count - last_count) / dt, (s_sent - last_sent) / dt,
                      (unsigned long)s_queue_full, (unsigned long)s_send_err);
+            wifi_ap_record_t ap_info;
+            int rssi_ap = 0;
+            if (s_connected && esp_wifi_sta_get_ap_info(&ap_info) == ESP_OK) {
+                rssi_ap = ap_info.rssi;
+            }
+            ESP_LOGI(TAG, "   liaison : RSSI vers le point d'acces %d dBm | paquets %.1f/s | jetees (anciennes) %lu",
+                     rssi_ap, (s_paquets - last_paquets) / dt, (unsigned long)s_jetees_anciennes);
             uint8_t ch = 0;
             wifi_second_chan_t sec = WIFI_SECOND_CHAN_NONE;
             wifi_bandwidth_t bw = WIFI_BW_HT20;
@@ -232,6 +319,7 @@ static void udp_task(void *arg)
             last_count = s_csi_count;
             last_sent = s_sent;
             last_all = s_all_count;
+            last_paquets = s_paquets;
         }
     }
 }
@@ -253,7 +341,8 @@ static void event_handler(void *arg, esp_event_base_t base, int32_t id, void *da
         }
     } else if (base == WIFI_EVENT && id == WIFI_EVENT_STA_DISCONNECTED) {
         s_connected = false;
-        ESP_LOGW(TAG, "Deconnecte du point d'acces, nouvelle tentative...");
+        wifi_event_sta_disconnected_t *d = (wifi_event_sta_disconnected_t *)data;
+        ESP_LOGW(TAG, "Deconnecte du point d'acces (raison %d), nouvelle tentative...", d ? d->reason : -1);
         esp_wifi_connect();
     }
 }
@@ -277,6 +366,7 @@ static void wifi_init(void)
     sta.sta.threshold.authmode = WIFI_AUTH_WPA2_PSK;
     ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA, &sta));
 
+    /* (09/12) esp_wifi_set_protocol(11G|11N) refuse par ESP-IDF 5.5 (ESP_ERR_INVALID_ARG) : on garde b/g/n par defaut */
     ESP_ERROR_CHECK(esp_wifi_set_bandwidth(WIFI_IF_STA, WIFI_BW_HT40));
     ESP_ERROR_CHECK(esp_wifi_start());
     ESP_ERROR_CHECK(esp_wifi_set_ps(WIFI_PS_NONE));   /* pas de veille : sinon on rate des trames */
@@ -326,7 +416,11 @@ void app_main(void)
     }
     ESP_ERROR_CHECK(ret);
 
+#if WISEE_FORMAT_TEXTE
     s_queue = xQueueCreate(QUEUE_LEN, sizeof(csi_line_t));
+#else
+    s_queue = xQueueCreate(FILE_TRAMES, sizeof(wse_trame_t));
+#endif
     assert(s_queue);
 
     wifi_init();
