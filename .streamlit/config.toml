@@ -1,0 +1,7 @@
+# Thème de l'interface WISEE (lu quand on lance « streamlit run interface/app.py » depuis la racine du dépôt)
+[theme]
+base = "dark"
+backgroundColor = "#0f1419"
+secondaryBackgroundColor = "#161c24"
+textColor = "#e6e8eb"
+primaryColor = "#2dd4bf"

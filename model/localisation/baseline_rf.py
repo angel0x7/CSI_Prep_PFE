@@ -54,6 +54,51 @@ REPERES = [f"{l}{c}" for l in "ABCD" for c in "1234"]
 POS = {r: ("ABCD".index(r[0]), int(r[1]) - 1) for r in REPERES}
 
 
+# ---------------------------------------------------------------- où sont les prises
+
+def prises_campagne(campagne: Path, motif: str = "*/*") -> list[tuple[str, Path]]:
+    """Prises d'une campagne dont le chemin d'enregistrement correspond au motif, triées.
+
+    Renvoie des couples (chemin d'enregistrement, dossier réel), le premier relatif à la
+    campagne, par ex. ("01_vide/vide_011", .../2026-12-07/S_milieu/vide_015).
+
+    Deux rangements coexistent :
+      - le jour même, enregistrer_classe.py écrit CLASSE_<date>_<montage>/01_vide/vide_NNN,
+        02_localisation/P1/ordreN_NNN, etc. : on cherche d'abord là, sur le disque ;
+      - depuis le 09/12, les données du dépôt sont rangées par date (data/README.md) et
+        index.csv garde l'ancien chemin de chaque prise : on y cherche ensuite.
+    Ainsi les scripts gardent les noms d'enregistrement dans les deux cas.
+    """
+    trouvees = [(p.relative_to(campagne).as_posix(), p) for p in campagne.glob(motif)
+                if p.is_dir() and (p / "RX1.csv").exists()]
+    index = DONNEES / "index.csv"
+    if not trouvees and index.exists():
+        import fnmatch
+        idx = pd.read_csv(index, dtype=str).fillna("")
+        prefixe = campagne.name + "/"
+        for ancien, chemin in zip(idx.ancien_chemin, idx.chemin):
+            if ancien.startswith(prefixe) and fnmatch.fnmatchcase(ancien[len(prefixe):], motif):
+                trouvees.append((ancien[len(prefixe):], DONNEES / chemin))
+    return sorted(trouvees)
+
+
+def prise(campagne: Path, motif: str) -> Path:
+    """Dossier réel de la première prise qui correspond (voir prises_campagne)."""
+    p = prises_campagne(campagne, motif)
+    if not p:
+        raise FileNotFoundError(f"aucune prise {motif} dans {campagne.name} (ni sur le disque ni dans index.csv)")
+    return p[0][1]
+
+
+def campagnes() -> list[str]:
+    """Noms des campagnes connues (CLASSE_...) : sur le disque ou dans l'ancien_chemin de index.csv."""
+    noms = {p.name for p in DONNEES.glob("CLASSE_*") if p.is_dir()}
+    if (DONNEES / "index.csv").exists():
+        idx = pd.read_csv(DONNEES / "index.csv", dtype=str).fillna("")
+        noms |= {a.split("/")[0] for a in idx.ancien_chemin if a.startswith("CLASSE_")}
+    return sorted(noms)
+
+
 # ---------------------------------------------------------------- lecture
 
 def lire_amplitude(chemin: Path):
@@ -128,16 +173,15 @@ def charger(seance: str, sujet: str, fenetre_s: float, marge_s: float, norm: str
     prises_choisies : noms de prises à garder (None = toutes). Utile quand le
     montage a changé en cours de séance : on n'évalue pas ensemble deux montages.
     """
-    dossier = DONNEES / f"CLASSE_{seance}" / "02_localisation" / sujet
-    prises = sorted(p for p in dossier.iterdir() if (p / "labels.csv").exists()
-                    and (not prises_choisies or p.name in prises_choisies))
+    prises = [(Path(a).name, p) for a, p in prises_campagne(DONNEES / f"CLASSE_{seance}", f"02_localisation/{sujet}/*")
+              if (p / "labels.csv").exists() and (not prises_choisies or Path(a).name in prises_choisies)]
     X, y, groupe, visite = [], [], [], []
-    for p in prises:
+    for nom, p in prises:
         Xp, yp, sp = fenetres_prise(p, fenetre_s, marge_s, norm)
         if centrage == "prise":
             Xp = Xp - Xp.mean(axis=0)
         if len(prises) > 1:
-            gp = np.full(len(yp), p.name, dtype=object)
+            gp = np.full(len(yp), nom, dtype=object)
         else:
             # Une seule prise : un groupe = un cycle qui visite chaque repère une fois
             n_rep = len(np.unique(yp))
@@ -145,7 +189,7 @@ def charger(seance: str, sujet: str, fenetre_s: float, marge_s: float, norm: str
         X.append(Xp)
         y.append(yp)
         groupe.append(gp)
-        visite.append(np.array([f"{p.name}#{s}" for s in sp], dtype=object))
+        visite.append(np.array([f"{nom}#{s}" for s in sp], dtype=object))
     return np.vstack(X), np.concatenate(y), np.concatenate(groupe), np.concatenate(visite)
 
 
@@ -189,8 +233,8 @@ def evaluer(X, y, groupe, visite, modele="rf", rx_utilises=RX, detail=False):
 
 def comparer(sujet, fenetre_s, marge_s):
     """Tableau : chaque séance x normalisation x centrage x modèle."""
-    seances = sorted(p.name.removeprefix("CLASSE_") for p in DONNEES.glob("CLASSE_*")
-                     if (p / "02_localisation" / sujet).exists())
+    seances = [c.removeprefix("CLASSE_") for c in campagnes()
+               if prises_campagne(DONNEES / c, f"02_localisation/{sujet}/*")]
     lignes = []
     for seance in seances:
         for norm in ["none", "trame", "db"]:

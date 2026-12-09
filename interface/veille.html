@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<!--
+  Écran de veille de nuit WISEE (EHPAD). Page autonome : app.py y injecte tout le scénario
+  (window D), la page le déroule seule, comme un direct, sans recharger.
+-->
+<style>
+  :root {
+    --fond: #0b1015; --papier: #131a22; --papier2: #18212b; --encre: #e8ecf0; --gris: #8a96a3;
+    --trait: #222c37; --calme: #2dd4bf; --calme-doux: rgba(45,212,191,.13); --mouvement: #f59e0b;
+    --mouvement-doux: rgba(245,158,11,.14); --absent: #94a3b8; --alerte: #f87171; --alerte-doux: rgba(248,113,113,.13);
+    --mur: #5b6876; --sol: #10171e;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--fond); color: var(--encre);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif; font-size: 14px; }
+  .app { display: grid; grid-template-columns: 250px 1fr 330px; grid-template-rows: auto 1fr auto;
+         gap: 14px; padding: 2px; height: 860px; }
+
+  /* ---------- barre du haut ---------- */
+  .barre { grid-column: 1 / -1; display: flex; align-items: center; gap: 18px; padding: 10px 16px;
+           background: var(--papier); border: 1px solid var(--trait); border-radius: 14px; }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo b { font-size: 19px; letter-spacing: .06em; }
+  .logo span { color: var(--gris); font-size: 13px; border-left: 1px solid var(--trait); padding-left: 10px; }
+  .direct { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; letter-spacing: .12em;
+            color: var(--alerte); background: var(--alerte-doux); padding: 4px 10px; border-radius: 999px; }
+  .direct i { width: 8px; height: 8px; border-radius: 50%; background: var(--alerte); animation: clignote 1.6s infinite; }
+  @keyframes clignote { 50% { opacity: .25; } }
+  .espace { flex: 1; }
+  .resume { display: flex; gap: 8px; }
+  .resume div { background: var(--papier2); border: 1px solid var(--trait); border-radius: 10px; padding: 5px 11px;
+                font-size: 12.5px; color: var(--gris); }
+  .resume b { color: var(--encre); font-size: 14px; margin-right: 4px; }
+  .heure { text-align: right; }
+  .heure b { display: block; font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.05; }
+  .heure span { color: var(--gris); font-size: 12px; }
+
+  /* ---------- chambres ---------- */
+  .colonne { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+  .titre { font-size: 11.5px; text-transform: uppercase; letter-spacing: .1em; color: var(--gris); margin: 2px 2px 0; }
+  .chambre { background: var(--papier); border: 1px solid var(--trait); border-radius: 12px; padding: 10px 12px;
+             border-left: 4px solid var(--trait); }
+  .chambre.suivie { border-color: var(--trait); border-left-color: var(--calme); background: var(--papier2); }
+  .chambre .haut { display: flex; justify-content: space-between; align-items: center; }
+  .chambre .num { font-weight: 700; font-size: 15px; }
+  .chambre .qui { color: var(--gris); font-size: 12.5px; }
+  .chambre .etat { margin-top: 6px; font-size: 13px; font-weight: 600; }
+  .chambre .ou { color: var(--gris); font-size: 12px; margin-top: 1px; }
+  .chambre.eteinte { background: transparent; opacity: .55; padding: 8px 12px; }
+  .pastille { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; letter-spacing: .02em; }
+
+  /* ---------- chambre suivie ---------- */
+  .centre { background: var(--papier); border: 1px solid var(--trait); border-radius: 14px; padding: 14px 16px 10px;
+            display: flex; flex-direction: column; min-height: 0; }
+  .entete-ch { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .entete-ch h1 { margin: 0; font-size: 13px; font-weight: 600; color: var(--gris); letter-spacing: .02em; }
+  .phrase { font-size: 22px; font-weight: 600; margin-top: 4px; transition: color .5s; }
+  .phrase small { display: block; font-size: 14px; font-weight: 400; color: var(--gris); margin-top: 3px; }
+  .capteurs { font-size: 12px; color: var(--gris); white-space: nowrap; display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+  .capteurs i { width: 8px; height: 8px; border-radius: 50%; background: var(--calme); display: inline-block; }
+  #plan { width: 100%; flex: 1; min-height: 0; display: block; margin-top: 6px; }
+  .sol { fill: var(--sol); }
+  .mur { fill: none; stroke: var(--mur); stroke-width: 7; stroke-linecap: round; }
+  .porte-arc { fill: none; stroke: var(--mur); stroke-width: 1.5; stroke-dasharray: 4 4; }
+  .zone { fill: var(--calme); transition: fill-opacity .6s; }
+  .zone-bord { fill: none; stroke: #1c2630; stroke-width: 1; }
+  .nom-zone { font-size: 10px; fill: #3a4756; }
+  .lib { font-size: 11px; fill: var(--gris); letter-spacing: .08em; text-transform: uppercase; }
+  .capteur { fill: #243040; stroke: #3b4a5c; }
+  .emetteur { fill: #3b4a5c; }
+  .onde { fill: none; stroke: #4b5b6e; stroke-width: 1; animation: onde 3.2s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+  .onde.o2 { animation-delay: 1.6s; }
+  @keyframes onde { from { transform: scale(.5); opacity: .8; } to { transform: scale(3); opacity: 0; } }
+  #personne, #verite { transition: transform .8s ease-in-out, opacity .4s; }
+  #trace { fill: none; stroke: var(--calme); stroke-opacity: .25; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  #personne .halo { fill: var(--calme); fill-opacity: .16; transition: fill .5s; }
+  #personne .anneau { fill: none; stroke: var(--mouvement); stroke-width: 2; opacity: 0; }
+  #personne.bouge .anneau { animation: anneau 1.4s ease-out infinite; }
+  @keyframes anneau { from { r: 14; opacity: .9; } to { r: 46; opacity: 0; } }
+  #personne .corps { fill: var(--calme); stroke: var(--fond); stroke-width: 3; transition: fill .5s; }
+  #personne.bouge .corps, #personne.bouge .halo { fill: var(--mouvement); }
+  #verite path { fill: none; stroke: #e8ecf0; stroke-width: 2; }
+  .voile { fill: var(--fond); transition: fill-opacity .8s; pointer-events: none; }
+  .message-plan { font-size: 15px; fill: var(--gris); text-anchor: middle; opacity: 0; transition: opacity .6s; }
+  .legende { display: flex; gap: 16px; color: var(--gris); font-size: 12px; padding-top: 6px; flex-wrap: wrap; }
+  .legende i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+
+  /* ---------- colonne de droite ---------- */
+  .tuile { background: var(--papier); border: 1px solid var(--trait); border-radius: 12px; padding: 11px 14px; }
+  .tuile .t { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--gris); }
+  .tuile .v { font-size: 19px; font-weight: 600; margin-top: 3px; transition: color .5s; }
+  .tuile .d { color: var(--gris); font-size: 12.5px; margin-top: 2px; }
+  .jauge { height: 5px; background: var(--trait); border-radius: 3px; margin-top: 8px; overflow: hidden; }
+  .jauge div { height: 100%; width: 0; background: var(--calme); transition: width .6s; }
+  .alertes .item { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 9px; margin-top: 7px; }
+  .alertes .item b { display: block; font-size: 13.5px; }
+  .alertes .item span { color: var(--gris); font-size: 12px; }
+  .alertes .ok { color: var(--calme); font-size: 13.5px; margin-top: 6px; }
+  .journal { flex: 1; min-height: 0; overflow: hidden; }
+  .journal .l { display: grid; grid-template-columns: 62px 1fr; gap: 6px; padding: 5px 0; border-bottom: 1px solid var(--trait);
+                font-size: 12.5px; animation: entree .5s ease-out; }
+  .journal .l span { color: var(--gris); font-variant-numeric: tabular-nums; }
+  @keyframes entree { from { opacity: 0; transform: translateY(-4px); } }
+
+  /* ---------- bas ---------- */
+  .pied { grid-column: 1 / -1; display: flex; justify-content: space-between; color: #5f6b78; font-size: 11.5px; padding: 0 6px; }
+  .demo { background: #1d1730; border: 1px dashed #6d5bd0; color: #cfc6ff; border-radius: 12px; padding: 9px 13px; font-size: 12.5px; line-height: 1.5; }
+  .demo b { color: #fff; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="barre">
+    <div class="logo">
+      <svg width="30" height="30" viewBox="0 0 30 30">
+        <circle cx="15" cy="21" r="3" fill="#2dd4bf"/>
+        <path d="M8 15a10 10 0 0 1 14 0M4 11a15.5 15.5 0 0 1 22 0" fill="none" stroke="#2dd4bf" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+      <b>WISEE</b><span>Veille de nuit · 1er étage</span>
+    </div>
+    <div class="direct"><i></i>EN DIRECT</div>
+    <div class="espace"></div>
+    <div class="resume" id="resume"></div>
+    <div class="heure"><b id="horloge">--:--:--</b><span id="date"></span></div>
+  </div>
+
+  <div class="colonne" id="chambres"></div>
+
+  <div class="centre">
+    <div class="entete-ch">
+      <div>
+        <h1 id="titre-ch"></h1>
+        <div class="phrase" id="phrase">Connexion aux capteurs…<small>&nbsp;</small></div>
+      </div>
+      <div class="capteurs" id="capteurs"><i></i>capteurs</div>
+    </div>
+    <svg id="plan" viewBox="0 0 640 520" preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="legende">
+      <span><i style="background:var(--calme)"></i>au calme</span>
+      <span><i style="background:var(--mouvement)"></i>en mouvement</span>
+      <span>aucun point : chambre vide ou position pas encore sûre</span>
+      <span id="leg-demo" style="display:none">◇ vraie position (démo)</span>
+    </div>
+  </div>
+
+  <div class="colonne">
+    <div class="tuile alertes" id="alertes"><div class="t">Alertes</div></div>
+    <div class="tuile" id="t-activite"><div class="t">Activité</div><div class="v">–</div><div class="d">&nbsp;</div></div>
+    <div class="tuile" id="t-position"><div class="t">Où dans la chambre</div><div class="v">–</div><div class="d">&nbsp;</div>
+      <div class="jauge"><div></div></div></div>
+    <div class="tuile journal" id="journal"><div class="t">Journal de la nuit</div></div>
+    <div class="demo" id="demo" style="display:none"></div>
+  </div>
+
+  <div class="pied">
+    <span>Détection sans caméra ni objet à porter : 4 capteurs Wi-Fi dans les coins de la chambre.</span>
+    <span>En cours de validation, non affichés : chute, respiration, rythme cardiaque · Données de démonstration, résidente fictive</span>
+  </div>
+</div>
+
+<script>
+const D = /*__DONNEES__*/null;
+const PAS = D.pas, DT = D.pas_s, NOM = D.resident, CH = D.chambre;
+
+/* ---------- textes ---------- */
+const ETATS = {
+  "immobile":     {pastille: "Au calme",          couleur: "var(--calme)",     fond: "var(--calme-doux)"},
+  "mouvement":    {pastille: "Se déplace",        couleur: "var(--mouvement)", fond: "var(--mouvement-doux)"},
+  "absent":       {pastille: "Hors chambre",      couleur: "var(--absent)",    fond: "rgba(148,163,184,.12)"},
+  "signal perdu": {pastille: "Signal perdu",      couleur: "var(--alerte)",    fond: "var(--alerte-doux)"},
+};
+const RANG = {A: "près de la porte", B: "au milieu de la chambre", C: "au milieu de la chambre", D: "au fond de la chambre"};
+const COTE = {1: "à droite", 2: "plutôt à droite", 3: "plutôt à gauche", 4: "à gauche"};
+const ou = c => `${RANG[c[0]]}, ${COTE[c[1]]}`;
+const Ou = c => ou(c).charAt(0).toUpperCase() + ou(c).slice(1);
+const duree = s => s < 60 ? `${Math.max(1, Math.round(s))} s` : `${Math.floor(s / 60)} min ${String(Math.round(s % 60)).padStart(2, "0")}`;
+
+/* ---------- horloge « en direct » : heure du poste + temps écoulé du flux ---------- */
+const DEPART = Date.now();
+const heure = t => new Date(DEPART + t * 1000);
+const hms = d => d.toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit", second: "2-digit"});
+const hm = d => d.toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"});
+document.getElementById("date").textContent =
+  new Date().toLocaleDateString("fr-FR", {weekday: "long", day: "numeric", month: "long"});
+
+/* ---------- chambres de l'étage ---------- */
+const AUTRES = [["102", "M. L."], ["103", "Mme R."], ["104", "Mme T."], ["105", "M. G."], ["106", "Mme P."], ["107", "Mme C."]];
+document.getElementById("chambres").innerHTML =
+  `<div class="titre">Chambres</div>
+   <div class="chambre suivie" id="ch-suivie"><div class="haut"><span class="num">${CH}</span>
+     <span class="pastille" id="ch-pastille"></span></div>
+     <div class="qui">${NOM}</div><div class="etat" id="ch-etat">–</div><div class="ou" id="ch-ou">&nbsp;</div></div>` +
+  AUTRES.map(([n, q]) => `<div class="chambre eteinte"><div class="haut"><span class="num">${n}</span>
+     <span class="qui">${q}</span></div><div class="ou">capteurs non installés</div></div>`).join("");
+document.getElementById("titre-ch").textContent = `Chambre ${CH} · ${NOM}`;
+
+/* ---------- plan de la chambre ---------- */
+const NS = "http://www.w3.org/2000/svg";
+const el = (nom, attrs = {}, parent) => {
+  const e = document.createElementNS(NS, nom);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (parent) parent.appendChild(e);
+  return e;
+};
+const svg = document.getElementById("plan");
+const C = 104, X0 = (640 - 4 * C) / 2, Y0 = 52;                 // 4 x 4 zones de 1 m
+const centre = c => [X0 + (4 - +c[1]) * C + C / 2, Y0 + "ABCD".indexOf(c[0]) * C + C / 2];
+const L = 4 * C;
+el("rect", {x: X0, y: Y0, width: L, height: L, class: "sol"}, svg);
+const zones = {};
+for (const r of "ABCD") for (const k of [1, 2, 3, 4]) {
+  const c = r + k, [x, y] = centre(c);
+  zones[c] = el("rect", {x: x - C / 2 + 3, y: y - C / 2 + 3, width: C - 6, height: C - 6, rx: 8, class: "zone"}, svg);
+  el("rect", {x: x - C / 2 + 3, y: y - C / 2 + 3, width: C - 6, height: C - 6, rx: 8, class: "zone-bord"}, svg);
+  el("text", {x: x - C / 2 + 10, y: y - C / 2 + 19, class: "nom-zone"}, svg).textContent = c;
+}
+// murs, avec la porte en haut (côté rangée A)
+const P0 = X0 + 1.45 * C, P1 = X0 + 2.55 * C;
+el("path", {d: `M ${P0} ${Y0} L ${X0} ${Y0} L ${X0} ${Y0 + L} L ${X0 + L} ${Y0 + L} L ${X0 + L} ${Y0} L ${P1} ${Y0}`, class: "mur"}, svg);
+el("path", {d: `M ${P0} ${Y0} A ${P1 - P0} ${P1 - P0} 0 0 1 ${P1} ${Y0 - (P1 - P0)} `, class: "porte-arc"}, svg);
+el("text", {x: (P0 + P1) / 2, y: Y0 - 14, "text-anchor": "middle", class: "lib"}, svg).textContent = "porte";
+el("text", {x: X0 + L / 2, y: Y0 + L + 30, "text-anchor": "middle", class: "lib"}, svg).textContent = "fond de la chambre";
+// capteurs (discrets) : RX dans les coins, émetteur au centre
+for (const [x, y] of [[X0 + L, Y0], [X0 + L, Y0 + L], [X0, Y0 + L], [X0, Y0]])
+  el("rect", {x: x - 8, y: y - 8, width: 16, height: 16, rx: 4, class: "capteur"}, svg);
+const [sx, sy] = [X0 + L / 2, Y0 + L / 2];
+el("circle", {cx: sx, cy: sy, r: 6, class: "onde"}, svg);
+el("circle", {cx: sx, cy: sy, r: 6, class: "onde o2"}, svg);
+el("circle", {cx: sx, cy: sy, r: 5, class: "emetteur"}, svg);
+const trace = el("polyline", {id: "trace", points: ""}, svg);
+const verite = el("g", {id: "verite", opacity: 0}, svg);
+el("path", {d: "M 0 -16 L 16 0 L 0 16 L -16 0 Z"}, verite);
+const personne = el("g", {id: "personne", opacity: 0}, svg);
+el("circle", {r: 40, class: "halo"}, personne);
+el("circle", {r: 14, class: "anneau"}, personne);
+el("circle", {r: 15, class: "corps"}, personne);
+const voile = el("rect", {x: X0, y: Y0, width: L, height: L, class: "voile"}, svg);
+voile.style.fillOpacity = 0;
+for (const z of Object.values(zones)) z.style.fillOpacity = 0;
+const msg = el("text", {x: X0 + L / 2, y: Y0 + L / 2 + 40, class: "message-plan"}, svg);
+
+/* déplacement en douceur : transition CSS sur la transformation (le navigateur anime seul).
+   Quand le point réapparaît, on le pose directement, sans le faire glisser. */
+const visible = g => g.style.opacity === "1";
+function glisseur(g) {
+  return (x, y, immediat) => {
+    g.style.transitionDuration = immediat ? "0s" : `${Math.min(.9, .7 / vitesse)}s, .4s`;
+    g.style.transform = `translate(${x}px, ${y}px)`;
+  };
+}
+const placer = glisseur(personne), placerVerite = glisseur(verite);
+for (const g of [personne, verite]) { g.removeAttribute("opacity"); g.style.opacity = "0"; }
+
+/* ---------- déroulement ---------- */
+let vitesse = D.vitesse || 1, i = 0, base = 0;          // base : temps cumulé des boucles précédentes
+const journal = [], DUREE = PAS[PAS.length - 1].t + DT;
+let precedent = null, depuis = 0, derniereCase = null, pistes = [], horsDepuis = null, perduDepuis = null;
+let arretAnnonce = true, score = {vu: 0, affiche: 0, juste: 0};
+
+function noter(t, texte, niveau = "") {
+  journal.unshift(`<div class="l"><span>${hm(heure(t))}</span><div style="color:${niveau || "inherit"}">${texte}</div></div>`);
+  journal.length = Math.min(journal.length, 14);
+  document.getElementById("journal").innerHTML = `<div class="t">Journal de la nuit</div>` + journal.join("");
+}
+
+function etape() {
+  const p = PAS[i], t = base + p.t;
+  document.getElementById("horloge").textContent = hms(heure(t));
+
+  // ----- changements d'état -> journal
+  if (p.e !== precedent) {
+    if (precedent === null && p.e === "absent") { noter(t, `${NOM} n'est pas dans sa chambre`, "var(--absent)"); horsDepuis = t; }
+    else if (p.e === "absent") { noter(t, `${NOM} a quitté sa chambre`, "var(--mouvement)"); horsDepuis = t; }
+    else if (precedent === "absent") { noter(t, `${NOM} est de retour dans sa chambre`); horsDepuis = null; }
+    if (p.e === "signal perdu") { noter(t, "Signal des capteurs perdu", "var(--alerte)"); perduDepuis = t; }
+    else if (precedent === "signal perdu") { noter(t, "Signal des capteurs rétabli"); perduDepuis = null; }
+    if (p.e === "mouvement") arretAnnonce = false;
+    depuis = t;
+  }
+  // arrêt après un déplacement : une ligne quand la nouvelle position est sûre
+  if (p.e === "immobile" && !arretAnnonce && p.pos) {
+    noter(t, `Déplacement → ${ou(p.pos)}`);
+    arretAnnonce = true;
+  }
+  precedent = p.e;
+  const st = ETATS[p.e];
+
+  // ----- phrase principale
+  let phrase, detail;
+  if (p.e === "absent") { phrase = `${NOM} n'est pas dans sa chambre`; detail = `chambre vide depuis ${duree(t - (horsDepuis ?? depuis))}`; }
+  else if (p.e === "signal perdu") { phrase = "Capteurs muets"; detail = "vérifier l'alimentation des capteurs de la chambre"; }
+  else if (p.e === "mouvement") { phrase = `${NOM} se déplace dans sa chambre`; detail = p.pos ? `vers : ${ou(p.pos)}` : "position en cours de détermination"; }
+  else { phrase = `${NOM} est au calme`; detail = p.pos ? Ou(p.pos) : "dans la chambre · position en cours de détermination"; }
+  const ph = document.getElementById("phrase");
+  ph.innerHTML = `${phrase}<small>${detail}</small>`;
+  ph.style.color = p.e === "immobile" ? "var(--encre)" : st.couleur;
+
+  // ----- plan
+  if (p.pos) {
+    const [x, y] = centre(p.pos);
+    placer(x, y, !visible(personne));
+    personne.style.opacity = "1";
+    if (derniereCase !== p.pos) { pistes = (pistes.concat([p.pos])).slice(-3); derniereCase = p.pos; }
+  } else personne.style.opacity = "0";
+  if (p.e === "absent" || p.e === "signal perdu") { pistes = []; derniereCase = null; }
+  personne.classList.toggle("bouge", p.e === "mouvement");
+  trace.setAttribute("points", pistes.map(c => centre(c).join(",")).join(" "));
+  for (const [c, z] of Object.entries(zones)) z.style.fillOpacity = p.pos === c ? (p.e === "mouvement" ? .07 : .14) : 0;
+  voile.style.fillOpacity = p.e === "absent" || p.e === "signal perdu" ? .5 : 0;
+  msg.style.opacity = p.pos ? 0 : 1;
+  msg.textContent = p.e === "absent" ? "Chambre vide" : p.e === "signal perdu" ? "Pas de signal"
+    : "Présence détectée · position en cours de détermination";
+
+  // ----- capteurs
+  const ok = p.fps.filter(f => f >= 20).length;
+  document.getElementById("capteurs").innerHTML =
+    `<i style="background:${ok === 4 ? "var(--calme)" : ok ? "var(--mouvement)" : "var(--alerte)"}"></i>capteurs ${ok}/4 en service`;
+
+  // ----- colonne des chambres
+  const pas_ = document.getElementById("ch-pastille");
+  pas_.textContent = st.pastille; pas_.style.color = st.couleur; pas_.style.background = st.fond;
+  document.getElementById("ch-suivie").style.borderLeftColor = st.couleur;
+  document.getElementById("ch-etat").textContent =
+    p.e === "absent" ? `Hors de la chambre · ${duree(t - (horsDepuis ?? depuis))}` :
+    p.e === "mouvement" ? "En mouvement" : p.e === "immobile" ? `Au calme depuis ${duree(t - depuis)}` : "Signal perdu";
+  document.getElementById("ch-ou").textContent = p.pos ? Ou(p.pos) : " ";
+
+  // ----- tuiles
+  const ta = document.getElementById("t-activite");
+  ta.querySelector(".v").textContent = p.e === "mouvement" ? "En mouvement" : p.e === "immobile" ? "Immobile"
+    : p.e === "absent" ? "Personne" : "Inconnue";
+  ta.querySelector(".v").style.color = st.couleur;
+  ta.querySelector(".d").textContent = p.e === "absent" || p.e === "signal perdu" ? " " : `depuis ${duree(t - depuis)}`;
+  const tp = document.getElementById("t-position");
+  tp.querySelector(".v").textContent = p.pos ? Ou(p.pos) : p.e === "absent" ? "Chambre vide" : "En cours de détermination";
+  tp.querySelector(".v").style.fontSize = p.pos ? "16px" : "15px";
+  tp.querySelector(".d").textContent = p.pos ? `zone ${p.pos} · fiabilité ${Math.round(100 * p.conf)} %` : " ";
+  tp.querySelector(".jauge div").style.width = p.pos ? `${Math.round(100 * p.conf)}%` : "0%";
+
+  // ----- alertes actives
+  const al = [];
+  if (p.e === "absent") al.push(["var(--mouvement)", "var(--mouvement-doux)", `${NOM} hors de sa chambre`,
+    `depuis ${hm(heure(horsDepuis ?? depuis))} · ${duree(t - (horsDepuis ?? depuis))}`]);
+  if (p.e === "signal perdu") al.push(["var(--alerte)", "var(--alerte-doux)", `Chambre ${CH} : capteurs muets`,
+    `depuis ${duree(t - (perduDepuis ?? depuis))} · surveillance interrompue`]);
+  document.getElementById("alertes").innerHTML = `<div class="t">Alertes</div>` + (al.length
+    ? al.map(([c, f, a, b]) => `<div class="item" style="background:${f}"><span style="color:${c};font-size:16px">●</span><div><b style="color:${c}">${a}</b><span>${b}</span></div></div>`).join("")
+    : `<div class="ok">✓ Aucune alerte</div>`);
+
+  // ----- résumé de l'étage
+  document.getElementById("resume").innerHTML =
+    `<div><b>1</b>chambre équipée</div><div><b>${al.length}</b>alerte${al.length > 1 ? "s" : ""}</div>`;
+
+  // ----- mode démonstration : vraie position, chiffres
+  if (D.demo) {
+    const v = p.v, debout = v && v.etiquette === "debout";
+    if (debout) {
+      const [x, y] = centre(v.detail);
+      placerVerite(x + 34, y - 34, !visible(verite));
+      verite.style.opacity = "1";
+      score.vu++; if (p.pos) { score.affiche++; score.juste += p.pos === v.detail; }
+    } else verite.style.opacity = "0";
+    const vrai = !v ? "–" : v.etiquette === "debout" ? `<b>${v.detail}</b>` : v.etiquette === "marche" ? `marche ${v.detail}` : v.etiquette;
+    document.getElementById("demo").innerHTML =
+      `<b>Mode démonstration</b> · rejeu d'un enregistrement jamais vu par le modèle<br>` +
+      `Vraie position : ${vrai} · estimée : <b>${p.pos || "–"}</b><br>` +
+      `Depuis le début : position affichée ${score.vu ? Math.round(100 * score.affiche / score.vu) : 0} % du temps, ` +
+      `juste ${score.affiche ? Math.round(100 * score.juste / score.affiche) : 0} % des cas`;
+  }
+}
+
+if (D.demo) { document.getElementById("demo").style.display = "block"; document.getElementById("leg-demo").style.display = "inline"; }
+function suivant() {
+  etape();
+  i++;
+  if (i >= PAS.length) { i = 0; base += DUREE; }      // le flux reboucle sans s'arrêter
+  setTimeout(suivant, 1000 * DT / vitesse);
+}
+suivant();
+</script>
+</body>
+</html>

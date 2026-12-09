@@ -13,7 +13,8 @@ Fonctionnement :
   1. Calibration : le modèle est entraîné sur les prises « ordre » de la campagne
      (arrêts debout sur les 16 repères). Il faut donc enregistrer les ordres le jour
      même, sans rien toucher au montage ensuite (voir deviner.py pour le contrôle).
-  2. Réception : comme record_multi.py --udp (même port, même WISEE_HELLO). Les deux
+  2. Réception : comme record_multi.py --udp (même port, même WISEE_HELLO ; paquets
+     binaires WSE1 du firmware du 09/12 ou texte de l'ancien firmware). Les deux
      ne peuvent pas tourner en même temps. Option --enregistrer : les trames brutes
      sont aussi écrites au format de record_multi (RXn.txt), réutilisables ensuite.
   3. Toutes les 0,5 s : caractéristiques sur les dernières secondes de chaque RX,
@@ -43,9 +44,22 @@ sys.path.insert(0, str(RACINE / "acquisition/python"))
 import baseline_rf as b                                # noqa: E402
 from export_csv import lltf_standard_order             # noqa: E402
 from wisee_csi.parser import parse_line                # noqa: E402
+from wisee_csi.binary import lignes_depuis_datagramme  # noqa: E402
 
 ICI = Path(__file__).resolve().parent
 IPS = {f"192.168.4.{200 + k}": f"RX{k}" for k in range(1, 5)}
+
+# Recalibration rapide : 15 s immobile sur chacun des 4 coins (6 s pour s'y rendre).
+# On mesure le décalage moyen des caractéristiques entre ces 4 coins et les mêmes coins
+# de la calibration, puis on le retire de toutes les mesures suivantes.
+# Mesuré le 07/12 (ordres 15 h -> 16 positions 15 h 37, 12 cases hors coins, LDA) :
+#   sans correction 4/12 cases, 1,31 m ; avec les 4 coins 7/12, 0,91 m ;
+#   centrage sur toute la prise (impossible en direct) 8/12, 0,66 m.
+#   Dérive faible (ordres 1-2 -> ordre 3) : 9/12 avec ou sans correction (pas de dégât).
+# Ne remplace pas une vraie calibration si le montage a bougé (émetteur, antenne...).
+COINS = ["A1", "A4", "D4", "D1"]
+COINS_RX = {"RX1": "A1", "RX2": "D1", "RX3": "D4", "RX4": "A4"}   # montage du 07/12, 15 h (option --coins)
+COIN_DEPLACEMENT_S, COIN_IMMOBILE_S, COIN_MARGE_S = 6, 15, 3
 
 # Réglage retenu par validation croisée sur les ordres 1-3 du 07/12 à 15 h (on teste
 # sur un ordre, on entraîne sur les deux autres ; 48 arrêts, ~300 combinaisons essayées) :
@@ -54,6 +68,20 @@ IPS = {f"192.168.4.{200 + k}": f"RX{k}" for k in range(1, 5)}
 #   sans centrage (RF moyenne + écart-type : 65 %, 0,96 m). L'écart-type ajoutait du bruit,
 #   surtout quand un RX perd des trames.
 REGLAGE = {"fenetre_s": 2.0, "caracteristiques": "mean", "modele": "lda"}
+
+# Chambre occupée ou vide. On compare le spectre des 2 dernières secondes (dB, par RX) à
+# celui de la pièce vide enregistrée avec le même montage : quelqu'un dans la pièce, même
+# immobile, le déforme. Le RX le plus touché donne l'« écart au vide ».
+# Mesuré sur la séance du 07/12 à 15 h, rejouée (interface/veille.py) : pièce vide reconnue
+# 100 % du temps, fausse « chambre vide » 2,6 % du temps. L'ancien modèle appris (forêt
+# aléatoire pièce vide / quelqu'un) ne reconnaissait la pièce vide rejouée que 25 % du temps.
+# La chambre n'est déclarée vide qu'après ABSENCE_S s sans changement ni mouvement, et
+# seulement si la personne a été vue en dernier près de la porte (rangée A) : pour sortir,
+# il faut passer par la porte. Sans cette règle : 18 % de fausses « chambre vide ».
+ABSENCE_S, PRESENCE_S, RANGEE_PORTE = 10, 1.0, "A"
+# La position n'est affichée que si sa probabilité dépasse ce seuil (rejeu du 07/12 :
+# affichée 89 % du temps quand la personne est debout, juste 74 % à la case, 81 % à la zone).
+SEUIL_CONFIANCE = 0.6
 
 
 def construire_modele(nom: str):
@@ -91,6 +119,51 @@ def indice_mouvement(signaux: dict, a: float, c: float):
     return float(np.mean(v)) if v else None
 
 
+# ---------------------------------------------------------------- pièce vide
+
+def niveau_db(signaux: dict, a: float, c: float):
+    """Niveau moyen (dB) de chaque sous-porteuse, par RX, sur [a, c[ ; None si trop peu de trames."""
+    out = []
+    for rx in b.RX:
+        t, x = signaux[rx]
+        m = (t >= a) & (t < c)
+        if m.sum() < 10:
+            return None
+        out.append(20 * np.log10(x[m].mean(axis=0) + 1e-9))
+    return np.array(out)                                 # [4, 47]
+
+
+def ecarts_au_vide(niveau, ref) -> dict:
+    """Par RX : baisse moyenne (dB, négative quand on coupe la ligne émetteur -> RX) et
+    écart quadratique moyen sur les sous-porteuses (dB, toujours positif)."""
+    d = niveau - ref
+    return {rx: {"baisse": float(d[k].mean()), "ecart": float(np.sqrt((d[k] ** 2).mean()))}
+            for k, rx in enumerate(b.RX)}
+
+
+def reference_vide(dossiers: list) -> dict | None:
+    """Spectre de la pièce vide et seuil d'« écart au vide ». Seuil : chaque enregistrement
+    est comparé à la moyenne des autres, 99e centile de ces écarts + 0,5 dB de marge
+    (un seul enregistrement : comparé à lui-même, + 1 dB)."""
+    niveaux = {}
+    for p in dossiers:
+        sig = b.signaux_prise(p)
+        t0, t1 = _bornes(p, sig)
+        v = [niveau_db(sig, a, a + 2000) for a in np.arange(t0 + 3000, t1 - 2000 + 1, 500)]
+        if any(x is not None for x in v):
+            niveaux[p.name] = [x for x in v if x is not None]
+    if not niveaux:
+        return None
+    ref = np.mean([x for v in niveaux.values() for x in v], axis=0)
+    ecarts = []
+    for n, v in niveaux.items():
+        autres = [x for m, w in niveaux.items() if m != n for x in w] or v
+        r = np.mean(autres, axis=0)
+        ecarts += [max(e["ecart"] for e in ecarts_au_vide(x, r).values()) for x in v]
+    marge = 0.5 if len(niveaux) > 1 else 1.0
+    return {"ref": ref, "seuil": float(np.percentile(ecarts, 99) + marge), "sur": list(niveaux)}
+
+
 # ---------------------------------------------------------------- calibration
 
 def _bornes(dossier: Path, sig):
@@ -100,27 +173,30 @@ def _bornes(dossier: Path, sig):
 def _rssi(dossier: Path) -> dict:
     try:
         r = json.load(open(dossier / "summary.json", encoding="utf-8"))["receivers"]
-        return {rx: r[rx]["rssi_mean_dbm"] for rx in b.RX if rx in r}
+        return {rx: r[rx]["rssi_mean_dbm"] for rx in b.RX            # prise ratée : RSSI absent
+                if isinstance(r.get(rx, {}).get("rssi_mean_dbm"), (int, float))}
     except (OSError, KeyError, ValueError):
         return {}
 
 
-def entrainer(campagne: Path, prises: list[str], reglage: dict) -> dict:
+def entrainer(campagne: Path, prises: list[str], reglage: dict, exclure_vides=()) -> dict:
     """Trois choses apprises sur la calibration du jour :
       - le modèle des 16 cases (arrêts debout des ordres) ;
       - le seuil de mouvement : entre l'indice des arrêts debout (90e centile) et
         celui de la marche (25e centile) ;
-      - un modèle « pièce vide / quelqu'un », si la campagne a des enregistrements de
-        pièce vide faits avec le MÊME montage (RSSI à moins de 3 dB de la calibration).
-        Mesuré le 07/12 : pièce vide reconnue 97-100 %, personne prise pour vide 1-10 %.
+      - le spectre de la pièce vide (reference_vide), si la campagne a des enregistrements
+        de pièce vide faits avec le MÊME montage (RSSI à moins de 3 dB de la calibration) ;
+        on préfère ceux de 01_vide (protocole : juste avant les ordres).
         L'indice de mouvement seul ne sait pas faire : une personne immobile a le même
         indice qu'une pièce vide.
+    exclure_vides : noms d'enregistrements de pièce vide à ne pas utiliser (rejeu de
+    l'interface : la pièce vide rejouée ne doit pas avoir servi à la référence).
     """
     w = reglage["fenetre_s"] * 1000
-    X, y, Xp, yp, rssi = [], [], [], [], collections.defaultdict(list)
+    X, y, rssi = [], [], collections.defaultdict(list)
     ind_debout, ind_marche = [], []
     for nom in prises:
-        dossier = next(campagne.glob(f"02_localisation/*/{nom}"))
+        dossier = b.prise(campagne, f"02_localisation/*/{nom}")
         sig = b.signaux_prise(dossier)
         lab = pd.read_csv(dossier / "labels.csv")
         for _, s in lab.iterrows():
@@ -129,10 +205,6 @@ def entrainer(campagne: Path, prises: list[str], reglage: dict) -> dict:
                 i = indice_mouvement(sig, a, a + 2000)
                 if i is not None:
                     (ind_debout if debout else ind_marche).append(i)
-                fp = caracteristiques(sig, a, a + 2000, "mean+std")
-                if fp is not None and s.etiquette in ("debout", "marche"):
-                    Xp.append(fp)
-                    yp.append("présent")
             if debout:
                 for a in np.arange(s.debut_ms + 2000, s.fin_ms - w + 1, 500):   # fenêtres qui se chevauchent
                     f = caracteristiques(sig, a, a + w, reglage["caracteristiques"])
@@ -145,23 +217,19 @@ def entrainer(campagne: Path, prises: list[str], reglage: dict) -> dict:
     modele = construire_modele(reglage["modele"]).fit(np.array(X), np.array(y))
     seuil = float((np.percentile(ind_debout, 90) + np.percentile(ind_marche, 25)) / 2) if ind_marche else 0.14
 
-    vides = []
-    for dossier in sorted(list(campagne.glob("01_vide/*")) + list(campagne.glob("09_prises/vide/*"))):
+    vides = []      # (chemin d'enregistrement, dossier réel) : voir b.prises_campagne
+    for nom, dossier in b.prises_campagne(campagne, "01_vide/*") + b.prises_campagne(campagne, "09_prises/vide/*"):
         r = _rssi(dossier)
-        if (dossier / "RX1.csv").exists() and r and all(abs(r[rx] - rssi[rx]) <= 3 for rx in rssi if rx in r):
-            sig = b.signaux_prise(dossier)
-            t0, t1 = _bornes(dossier, sig)
-            n0 = len(Xp)
-            for a in np.arange(t0 + 3000, t1 - 2000 + 1, 500):
-                fp = caracteristiques(sig, a, a + 2000, "mean+std")
-                if fp is not None:
-                    Xp.append(fp)
-                    yp.append("vide")
-            if len(Xp) > n0:
-                vides.append(dossier.name)
-    presence = b.construire_modele("rf").fit(np.array(Xp), np.array(yp)) if vides else None
+        if Path(nom).name in exclure_vides:
+            continue
+        if r and all(abs(r[rx] - rssi[rx]) <= 3 for rx in rssi if rx in r):
+            vides.append((nom, dossier))
+    protocole = [p for nom, p in vides if nom.startswith("01_vide/")]
+    ref_vide = reference_vide(protocole or [p for _, p in vides])
+    X, y = np.array(X), np.array(y)
+    coins = {c: X[y == c].mean(axis=0) for c in COINS if (y == c).any()}
     return {"modele": modele, "rssi": rssi, "n": len(X), "seuil_mouvement": seuil,
-            "presence": presence, "vides": vides}
+            "ref_vide": ref_vide, "vides": [Path(nom).name for nom, _ in vides], "coins": coins}
 
 
 # ---------------------------------------------------------------- état partagé
@@ -171,15 +239,20 @@ class Direct:
 
     def __init__(self, calib: dict, reglage, infos):
         self.modele, self.rssi_calib = calib["modele"], calib["rssi"]
-        self.presence, self.seuil = calib["presence"], calib["seuil_mouvement"]
+        self.ref_vide, self.seuil = calib["ref_vide"], calib["seuil_mouvement"]
+        # présence : occupée ou non, secondes calmes / agitées d'affilée, dernière case vue
+        self.present, self.calme, self.agite, self.derniere_case, self.dernier_t = False, 0.0, 0.0, None, None
         self.reglage, self.infos = reglage, infos
+        self.coins_calib = calib["coins"]
+        self.recal = None                     # recalibration rapide en cours
+        self.decalage = None                  # correction issue des 4 coins
+        self.correction = None                # texte affiché
         self.classes = list(self.modele.classes_)
         self.xy = np.array([b.POS[c] for c in self.classes], float)       # (ligne, colonne)
         self.tampons = {rx: collections.deque() for rx in b.RX}
         self.rssi = {rx: collections.deque(maxlen=300) for rx in b.RX}
         self.verrou = threading.Lock()
         self.lisse = None
-        self.p_vide = 0.0
         self.labels = None                    # rejeu : vraies positions (labels.csv)
         self.horloge = lambda: time.time() * 1000
         self.etat = {"pret": False}
@@ -189,6 +262,41 @@ class Direct:
             self.tampons[rx].append((t_ms, amp))
             if rssi is not None:
                 self.rssi[rx].append(rssi)
+
+    def lancer_recalibration(self):
+        if len(self.coins_calib) < 4:
+            self.correction = "impossible : la calibration ne contient pas les 4 coins"
+            return
+        self.recal = {"debut": None, "mesures": {c: [] for c in COINS}}    # démarre au prochain calcul
+
+    def retirer_correction(self):
+        self.recal, self.decalage, self.correction = None, None, None
+
+    def _suivre_recalibration(self, maintenant_ms, f):
+        """Guide la personne de coin en coin et collecte les fenêtres immobiles."""
+        duree = (COIN_DEPLACEMENT_S + COIN_IMMOBILE_S) * 1000
+        # démarrage, ou horloge qui recule (rejeu : passage de l'heure du PC à celle de la prise)
+        if self.recal["debut"] is None or maintenant_ms < self.recal["debut"]:
+            self.recal["debut"] = maintenant_ms
+        ecoule = maintenant_ms - self.recal["debut"]
+        k = int(ecoule // duree)
+        if k >= len(COINS):
+            ecarts = [np.mean(v, axis=0) - self.coins_calib[c] for c, v in self.recal["mesures"].items() if len(v) >= 3]
+            if len(ecarts) == len(COINS):
+                self.decalage = np.mean(ecarts, axis=0)
+                self.correction = "active (4 coins, " + time.strftime("%H:%M", time.localtime(maintenant_ms / 1000)) + ")"
+            else:
+                self.correction = "échouée : pas assez de mesures sur un coin, recommencer"
+            self.recal = None
+            return None
+        dans = ecoule - k * duree
+        immobile = dans >= COIN_DEPLACEMENT_S * 1000
+        # fenêtre de 2 s entièrement dans la phase immobile, après la marge
+        if f is not None and dans - self.reglage["fenetre_s"] * 1000 >= (COIN_DEPLACEMENT_S + COIN_MARGE_S) * 1000:
+            self.recal["mesures"][COINS[k]].append(f)
+        reste = (duree - dans) / 1000 if immobile else (COIN_DEPLACEMENT_S * 1000 - dans) / 1000
+        return {"coin": COINS[k], "etape": k + 1, "total": len(COINS),
+                "phase": "immobile" if immobile else "déplacement", "reste_s": round(reste)}
 
     def calculer(self, maintenant_ms):
         w = self.reglage["fenetre_s"] * 1000
@@ -203,7 +311,10 @@ class Direct:
         fps = {rx: int(((t >= maintenant_ms - 2000) & (t < maintenant_ms)).sum() / 2) for rx, (t, _) in signaux.items()}
         indice = indice_mouvement(signaux, maintenant_ms - 2000, maintenant_ms)
         f = caracteristiques(signaux, maintenant_ms - w, maintenant_ms, self.reglage["caracteristiques"])
-        fp = caracteristiques(signaux, maintenant_ms - 2000, maintenant_ms, "mean+std")
+        niveau = niveau_db(signaux, maintenant_ms - 2000, maintenant_ms)
+        recal = self._suivre_recalibration(maintenant_ms, f) if self.recal else None
+        if f is not None and self.decalage is not None:
+            f = f - self.decalage
 
         verite = None
         if self.labels is not None:
@@ -211,24 +322,35 @@ class Direct:
             if not l.empty:
                 verite = {"etiquette": l.etiquette.iloc[0], "detail": str(l.detail.iloc[0])}
         etat = {"pret": True, "t": maintenant_ms, "fps": fps, "indice": indice, "verite": verite,
-                "seuil_mouvement": self.seuil,
+                "seuil_mouvement": self.seuil, "recal": recal, "correction": self.correction,
                 "rssi": {rx: {"direct": rssi[rx], "calib": self.rssi_calib.get(rx)} for rx in b.RX},
                 "infos": self.infos}
 
-        # pièce vide : modèle de présence, lissé sur ~3 s pour ne pas clignoter
-        if self.presence is not None and fp is not None:
-            p = self.presence.predict_proba(fp[None])[0][list(self.presence.classes_).index("vide")]
-            self.p_vide = 0.3 * p + 0.7 * self.p_vide
-        etat["p_vide"] = float(self.p_vide)
-        etat["absent"] = bool(self.p_vide > 0.6)
-        if indice is None:
-            etat["activite"] = "signal insuffisant"
-        elif etat["absent"]:
-            etat["activite"] = "pièce vide"
-        elif indice >= self.seuil:
-            etat["activite"] = "en déplacement"
-        else:
-            etat["activite"] = "immobile"
+        # chambre occupée ou vide (voir ABSENCE_S) ; écart au vide de chaque RX
+        lignes = ecarts_au_vide(niveau, self.ref_vide["ref"]) if niveau is not None and self.ref_vide else None
+        changement = max(v["ecart"] for v in lignes.values()) if lignes else None
+        dt = 0.0 if self.dernier_t is None else min(2.0, max(0.0, (maintenant_ms - self.dernier_t) / 1000))
+        self.dernier_t = maintenant_ms
+        mouvement = indice is not None and indice >= self.seuil
+        if indice is not None:
+            if self.ref_vide is None:
+                self.present = True                  # pas de pièce vide enregistrée : on ne sait pas dire « vide »
+            else:
+                signe = mouvement or (changement is not None and changement > self.ref_vide["seuil"])
+                self.calme, self.agite = (0.0, self.agite + dt) if signe else (self.calme + dt, 0.0)
+                pres_porte = self.derniere_case is None or self.derniere_case[0] == RANGEE_PORTE
+                if self.present and self.calme >= ABSENCE_S and pres_porte:
+                    self.present, self.derniere_case = False, None
+                elif not self.present and self.agite >= PRESENCE_S:
+                    self.present = True
+        etat["etat"] = ("signal perdu" if indice is None else "absent" if not self.present
+                        else "mouvement" if mouvement else "immobile")
+        etat["activite"] = {"signal perdu": "signal insuffisant", "absent": "pièce vide",
+                            "mouvement": "en déplacement", "immobile": "immobile"}[etat["etat"]]
+        etat["absent"] = etat["etat"] == "absent"
+        etat.update(lignes=lignes, changement=changement,
+                    seuil_changement=None if self.ref_vide is None else self.ref_vide["seuil"],
+                    vide_detectable=self.ref_vide is not None, case_affichee=None)
 
         if f is not None:
             p = self.modele.predict_proba(f[None])[0]
@@ -241,6 +363,10 @@ class Direct:
             etat.update(case=self.classes[k], confiance=float(q[k]),
                         probas={c: float(v) for c, v in zip(self.classes, q)},
                         position={"ligne": float(ligne), "colonne": float(col)})
+            if etat["etat"] in ("immobile", "mouvement"):
+                self.derniere_case = self.classes[k]
+                if q[k] >= SEUIL_CONFIANCE:
+                    etat["case_affichee"] = self.classes[k]
         with self.verrou:
             self.etat = etat
 
@@ -270,7 +396,11 @@ def recevoir_udp(direct: Direct, port: int, stop: threading.Event, fichiers=None
         rx = IPS.get(ip)
         if rx is None:
             continue
-        buf = tampons.get(rx, "") + data.decode("ascii", errors="replace")
+        binaire, lignes = lignes_depuis_datagramme(data)
+        if binaire:                     # firmware depuis le 09/12 : paquet WSE1 de 1 à 5 trames
+            buf = "".join(l.rstrip("\n") + "\n" for l in lignes)
+        else:                           # ancien firmware : texte, une ligne peut arriver en morceaux
+            buf = tampons.get(rx, "") + data.decode("ascii", errors="replace")
         while "\n" in buf:
             ligne, buf = buf.split("\n", 1)
             fr = parse_line(ligne, host_ts=maintenant)
@@ -283,7 +413,8 @@ def recevoir_udp(direct: Direct, port: int, stop: threading.Event, fichiers=None
                 direct.ajouter(rx, maintenant * 1000, amp, rssi if isinstance(rssi, int) else None)
             if fichiers:
                 fichiers[rx].write("%.6f\t%s\n" % (maintenant, ligne.strip()))
-        tampons[rx] = buf
+        if not binaire:
+            tampons[rx] = buf
 
 
 def rejouer(direct: Direct, dossier: Path, vitesse: float, stop: threading.Event):
@@ -309,7 +440,11 @@ def rejouer(direct: Direct, dossier: Path, vitesse: float, stop: threading.Event
 # ---------------------------------------------------------------- serveur web
 
 def serveur(direct: Direct, port: int):
-    page = (ICI / "direct.html").read_bytes()
+    page = (ICI / "direct.html").read_text(encoding="utf-8")
+    # coin de chaque RX sur le plan (option --coins), injecté à la place de celui du 07/12
+    coins = json.dumps(direct.infos.get("coins_rx", COINS_RX))
+    page = page.replace('const COIN = {RX1: "A1", RX2: "D1", RX3: "D4", RX4: "A4"};', f"const COIN = {coins};")
+    page = page.encode("utf-8")
 
     class Gestion(BaseHTTPRequestHandler):
         def do_GET(self):
@@ -324,6 +459,14 @@ def serveur(direct: Direct, port: int):
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
             self.wfile.write(corps)
+
+        def do_POST(self):
+            if self.path.startswith("/recalibrer"):
+                direct.lancer_recalibration()
+            elif self.path.startswith("/sans_correction"):
+                direct.retirer_correction()
+            self.send_response(204)
+            self.end_headers()
 
         def log_message(self, *args):          # pas de ligne par requête dans la console
             pass
@@ -341,30 +484,37 @@ def main():
     ap.add_argument("--udp", type=int, default=5005)
     ap.add_argument("--port", type=int, default=8502, help="port de la page web")
     ap.add_argument("--enregistrer", action="store_true", help="direct : écrit aussi les trames brutes (RXn.txt)")
+    ap.add_argument("--sans-navigateur", action="store_true", help="ne pas ouvrir la page automatiquement")
+    ap.add_argument("--coins", nargs="+", default=[],
+                    help="coin de chaque RX sur le plan si le montage a changé, ex. RX1=D4 RX3=A1")
     ap.add_argument("--fenetre", type=float, default=REGLAGE["fenetre_s"])
     ap.add_argument("--caracteristiques", default=REGLAGE["caracteristiques"])
     ap.add_argument("--modele", default=REGLAGE["modele"])
     args = ap.parse_args()
 
     campagne = b.DONNEES / args.campagne
-    calib = args.calib or sorted(p.name for p in campagne.glob("02_localisation/*/ordre*") if (p / "labels.csv").exists())
+    calib = args.calib or [Path(nom).name for nom, p in b.prises_campagne(campagne, "02_localisation/*/ordre*")
+                           if (p / "labels.csv").exists()]
     if not calib:
         raise SystemExit(f"Aucune prise « ordre » dans {campagne.name} : enregistrer d'abord la calibration.")
     reglage = {"fenetre_s": args.fenetre, "caracteristiques": args.caracteristiques, "modele": args.modele}
     print(f"Calibration sur {', '.join(calib)} ({reglage}) ...")
     cal = entrainer(campagne, calib, reglage)
     print(f"  {cal['n']} fenêtres, {len(cal['modele'].classes_)} cases ; seuil de mouvement {cal['seuil_mouvement']:.3f}")
-    print(f"  pièce vide apprise sur : {', '.join(cal['vides']) or 'AUCUN enregistrement du même montage (détection désactivée)'}")
+    rv = cal["ref_vide"]
+    print("  pièce vide : " + (f"référence {', '.join(rv['sur'])}, seuil d'écart {rv['seuil']:.2f} dB" if rv else
+                               "AUCUN enregistrement du même montage : « chambre vide » non détectable"))
 
     infos = {"campagne": args.campagne, "calibration": calib, "reglage": reglage,
              "source": f"rejeu {args.rejeu} ×{args.vitesse:g}" if args.rejeu else f"direct UDP {args.udp}"}
-    infos["vides"] = cal["vides"]
+    infos["vides"] = rv["sur"] if rv else []
+    infos["coins_rx"] = {**COINS_RX, **dict(c.upper().split("=") for c in args.coins)}
     direct = Direct(cal, reglage, infos)
     stop = threading.Event()
 
     fichiers = None
     if args.rejeu:
-        threading.Thread(target=rejouer, args=(direct, campagne / args.rejeu, args.vitesse, stop), daemon=True).start()
+        threading.Thread(target=rejouer, args=(direct, b.prise(campagne, args.rejeu), args.vitesse, stop), daemon=True).start()
     else:
         if args.enregistrer:
             dossier = campagne / "12_direct" / time.strftime("direct_%H%M%S")
@@ -381,6 +531,9 @@ def main():
 
     httpd = serveur(direct, args.port)
     print(f"Page : http://localhost:{args.port}   (Ctrl+C pour arrêter)")
+    if not args.sans_navigateur:              # le serveur est prêt : on ouvre la page tout de suite
+        import webbrowser
+        threading.Timer(0.5, webbrowser.open, args=(f"http://localhost:{args.port}",)).start()
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:
