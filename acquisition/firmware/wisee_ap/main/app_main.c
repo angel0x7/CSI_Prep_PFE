@@ -16,22 +16,42 @@
 #include "esp_wifi.h"
 #include "esp_netif.h"
 #include "esp_event.h"
+#include "esp_system.h"
 
 #define WISEE_SSID       "WISEE_CSI"
-#define WISEE_PASSWORD   "wisee2026"            /* 8 caracteres minimum (WPA2) */
+#define WISEE_PASSWORD   "WiseeCsi_0912"        /* 8 caracteres minimum (WPA2) ; identique aux RX */
 #define WISEE_CHANNEL    11
-#define MAX_STATIONS     8                      /* 4 recepteurs + PC + marge */
+#define MAX_STATIONS     6                      /* 4 recepteurs + PC + 1 PC (tableau de bord) */
 
 static const char *TAG = "wisee_ap";
+
+/* MAC d'usine des recepteurs (relevees le 09/12/2026) : pour nommer les appareils dans le journal */
+static const struct { uint8_t mac[6]; const char *nom; } RX_CONNUS[] = {
+    {{0xa4, 0xcb, 0x8f, 0xd5, 0xa7, 0x74}, "RX1"},
+    {{0xa4, 0xcb, 0x8f, 0xd5, 0x35, 0xb4}, "RX2"},
+    {{0xa4, 0xcb, 0x8f, 0xd4, 0xaf, 0xd8}, "RX3"},
+    {{0xa4, 0xcb, 0x8f, 0xd5, 0x4a, 0x10}, "RX4"},
+};
+
+static const char *nom_appareil(const uint8_t *mac)
+{
+    for (size_t i = 0; i < sizeof(RX_CONNUS) / sizeof(RX_CONNUS[0]); i++) {
+        if (memcmp(mac, RX_CONNUS[i].mac, 6) == 0) {
+            return RX_CONNUS[i].nom;
+        }
+    }
+    return "autre (PC ?)";
+}
 
 static void event_handler(void *arg, esp_event_base_t base, int32_t id, void *data)
 {
     if (id == WIFI_EVENT_AP_STACONNECTED) {
         wifi_event_ap_staconnected_t *e = (wifi_event_ap_staconnected_t *)data;
-        ESP_LOGI(TAG, "Appareil connecte : " MACSTR " (AID %d)", MAC2STR(e->mac), e->aid);
+        ESP_LOGI(TAG, "Appareil connecte : " MACSTR " %s (AID %d)", MAC2STR(e->mac), nom_appareil(e->mac), e->aid);
     } else if (id == WIFI_EVENT_AP_STADISCONNECTED) {
         wifi_event_ap_stadisconnected_t *e = (wifi_event_ap_stadisconnected_t *)data;
-        ESP_LOGW(TAG, "Appareil deconnecte : " MACSTR " (AID %d)", MAC2STR(e->mac), e->aid);
+        ESP_LOGW(TAG, "Appareil deconnecte : " MACSTR " %s (AID %d, raison %d)", MAC2STR(e->mac),
+                 nom_appareil(e->mac), e->aid, e->reason);
     }
 }
 
@@ -43,6 +63,8 @@ void app_main(void)
         ret = nvs_flash_init();
     }
     ESP_ERROR_CHECK(ret);
+    ESP_LOGI(TAG, "Demarrage (raison %d : 1 = mise sous tension, 3 = logiciel, 4-7 = plantage, 9 = brownout, 14 = coupure alimentation)",
+             (int)esp_reset_reason());
 
     ESP_ERROR_CHECK(esp_netif_init());
     ESP_ERROR_CHECK(esp_event_loop_create_default());
@@ -64,6 +86,7 @@ void app_main(void)
     ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_AP));
     ESP_ERROR_CHECK(esp_wifi_set_storage(WIFI_STORAGE_RAM));
     ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_AP, &ap));
+    /* (09/12) esp_wifi_set_protocol(11G|11N) refuse par ESP-IDF 5.5 (ESP_ERR_INVALID_ARG) : on garde b/g/n par defaut */
     ESP_ERROR_CHECK(esp_wifi_set_bandwidth(WIFI_IF_AP, WIFI_BW_HT40));
     ESP_ERROR_CHECK(esp_wifi_start());
     ESP_ERROR_CHECK(esp_wifi_set_ps(WIFI_PS_NONE));
@@ -89,6 +112,10 @@ void app_main(void)
             ESP_LOGI(TAG, "%d appareil(s) connecte(s) | canal %d, secondaire %s, %s", list.num, primary,
                      second == WIFI_SECOND_CHAN_BELOW ? "en dessous" : (second == WIFI_SECOND_CHAN_ABOVE ? "au dessus" : "aucun"),
                      bw == WIFI_BW_HT40 ? "40 MHz" : "20 MHz");
+            for (int i = 0; i < list.num; i++) {
+                ESP_LOGI(TAG, "   " MACSTR "  %-12s  RSSI %d dBm", MAC2STR(list.sta[i].mac),
+                         nom_appareil(list.sta[i].mac), list.sta[i].rssi);
+            }
         }
         vTaskDelay(pdMS_TO_TICKS(10000));
     }

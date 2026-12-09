@@ -1,5 +1,14 @@
 # WISEE – passage au sans-fil (UDP)
 
+> **09/12/2026 – nouveau firmware (format binaire).** Les RX envoient le **LLTF seul (128 valeurs) en binaire, 5 trames par
+> paquet UDP** (format `WSE1`, voir `csi_recv_udp/main/wisee_paquet.h` et `docs/2026-12-09-reflash-pertes-design.md`).
+> Le PC (`record_multi.py`, `wisee_csi/binary.py`) reconvertit chaque trame en ligne `CSI_DATA` identique (len = 128) :
+> `export_csv.py`, les CSV et les labels ne changent pas. Nouveau mot de passe **`WiseeCsi_0912`**, point d'accès limité à
+> **6 appareils**. Le point d'accès se place **au centre, à côté de S**, alimenté par le PC ou sur secteur.
+> Équipe IA : dans `temps_reel.py`, remplacer le découpage du datagramme par
+> `ok, lignes = lignes_depuis_datagramme(data)` (`from wisee_csi.binary import lignes_depuis_datagramme`) ; si `ok` est faux,
+> garder le chemin texte actuel. Ancien format : `#define WISEE_FORMAT_TEXTE 1` dans `csi_recv_udp/main/app_main.c`.
+
 ## Principe
 
 ```
@@ -25,7 +34,7 @@
 
 ```
 . C:\Espressif\tools\Microsoft.v5.5.5.PowerShell_profile.ps1
-cd <depot>\acquisition\firmware
+cd C:\Users\bouke\Documents\ING5\PFE\code\firmware
 ```
 
 ## 1. Point d'accès : carte de secours (une seule fois)
@@ -70,7 +79,7 @@ Si `CSI 0.0/s` : S n'est pas allumé, ou l'AP n'est pas sur le canal 11 en 40 MH
 
 ## 3. PC
 
-1. Se connecter au Wi-Fi **WISEE_CSI** (mot de passe `wisee2026`). Il n'y a pas d'internet sur ce réseau : utiliser l'Ethernet ou le téléphone pour le reste.
+1. Se connecter au Wi-Fi **WISEE_CSI** (mot de passe `WiseeCsi_0912` depuis le 09/12/2026 ; avant : `wisee2026`). Il n'y a pas d'internet sur ce réseau : utiliser l'Ethernet ou le téléphone pour le reste.
 2. `ipconfig` : la carte Wi-Fi doit avoir une adresse 192.168.4.x (souvent 192.168.4.2).
 3. Autoriser l'UDP entrant, **une seule fois**, dans un PowerShell **administrateur** :
    ```
@@ -81,8 +90,8 @@ Si `CSI 0.0/s` : S n'est pas allumé, ou l'AP n'est pas sur le canal 11 en 40 MH
 ## 4. Enregistrer
 
 ```
-cd <depot>\acquisition\python
-venv\Scripts\activate
+cd C:\Users\bouke\Documents\ING5\PFE\code\wisee
+..\venv\Scripts\activate          (ou le venv habituel)
 python record_multi.py --udp 5005 --map 192.168.4.201=RX1 --duration 30 --name udp_test1
 ```
 
@@ -120,5 +129,5 @@ Ensuite, on débranche les RX du PC et on les alimente par des chargeurs ou des 
 
 - `wisee_ap/` : firmware du point d'accès.
 - `csi_recv_udp/` : firmware des récepteurs (base csi_recv d'Espressif, modifiée).
-- `../python/record_multi.py` : envoie `WISEE_HELLO` en mode `--udp` et exporte les CSV à la fin de chaque session.
-- L'ancien firmware série est `esp-csi/examples/get-started/csi_recv` (Espressif) : pour revenir en arrière, il suffit de le reflasher.
+- `../wisee/record_multi.py` : ajout de l'envoi de `WISEE_HELLO` en mode `--udp` (sauvegarde : `../wisee/_archives/record_multi_avant_UDP_20261104.py`).
+- L'ancien firmware série reste dans `C:\dev\esp-csi\examples\get-started\csi_recv` : pour revenir en arrière, il suffit de le reflasher.

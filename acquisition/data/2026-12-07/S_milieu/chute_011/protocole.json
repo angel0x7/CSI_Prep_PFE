@@ -1,0 +1,74 @@
+{
+  "bloc": "prises",
+  "sujet": "P1",
+  "prise": "FA_P1_08",
+  "classe": "FA",
+  "posture": "Chute sur le côté droit",
+  "zone": "centre",
+  "sens": "droit",
+  "zone_cases": [],
+  "zone_def": "a cote de l'emetteur S (>= 50 cm)",
+  "consigne_plan": "Chute sur le côté droit",
+  "date": "2026-12-07",
+  "montage": "S_milieu",
+  "debut_scenario_ms": 1796650806780,
+  "duree_scenario_s": 20.0,
+  "top_action_s": 8,
+  "csv_decoupe": {
+    "debut_ms": 1796650806780,
+    "fin_ms": 1796650826780,
+    "par_rx": {
+      "RX1": {
+        "lignes_brutes": 1405,
+        "lignes_gardees": 827
+      },
+      "RX2": {
+        "lignes_brutes": 2238,
+        "lignes_gardees": 1799
+      },
+      "RX3": {
+        "lignes_brutes": 2149,
+        "lignes_gardees": 1687
+      },
+      "RX4": {
+        "lignes_brutes": 2250,
+        "lignes_gardees": 1801
+      }
+    },
+    "remarque": "RXn.csv recoupes sur la duree de la prise ; RXn.txt et summary.json = enregistrement brut complet"
+  },
+  "etapes": [
+    {
+      "etiquette": "debout",
+      "duree_s": 8,
+      "detail": "centre/droit",
+      "consigne": ""
+    },
+    {
+      "etiquette": "chute",
+      "duree_s": 3,
+      "detail": "centre/droit",
+      "consigne": "Chutez sur le côté droit"
+    },
+    {
+      "etiquette": "au_sol",
+      "duree_s": 9.0,
+      "detail": "centre/droit",
+      "consigne": ""
+    }
+  ],
+  "rx": [
+    "RX1",
+    "RX2",
+    "RX3",
+    "RX4"
+  ],
+  "note": "",
+  "activite": "chute",
+  "detail": "Chute sur le côté droit",
+  "variante": "S_milieu",
+  "date_campagne": "2026-12-07",
+  "nb_rx": 4,
+  "nb_personnes": 1,
+  "ancien_chemin": "CLASSE_2026-12-07_S_milieu/09_prises/P1/FA_P1_08"
+}

@@ -1,0 +1,34 @@
+{
+  "bloc": "test",
+  "sujet": "",
+  "prise": "test_014",
+  "date": "2026-12-09",
+  "montage": "",
+  "ordre": null,
+  "trajet": null,
+  "sens": null,
+  "debut_scenario_ms": 1796809436404,
+  "duree_scenario_s": 20,
+  "etapes": [
+    {
+      "etiquette": "test",
+      "duree_s": 20,
+      "detail": "",
+      "consigne": ""
+    }
+  ],
+  "rx": [
+    "RX1",
+    "RX2",
+    "RX3",
+    "RX4"
+  ],
+  "note": "",
+  "activite": "test",
+  "detail": "test de reception 20 s",
+  "variante": "S_milieu_ancien_firmware",
+  "date_campagne": "2026-12-09",
+  "nb_rx": 4,
+  "nb_personnes": 1,
+  "ancien_chemin": "CLASSE_2026-12-09/00_test/test_014"
+}

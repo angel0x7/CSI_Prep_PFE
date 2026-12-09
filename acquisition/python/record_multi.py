@@ -34,6 +34,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from wisee_csi.parser import parse_line  # noqa: E402
+from wisee_csi.binary import lignes_depuis_datagramme  # noqa: E402
 from wisee_csi.metrics import StreamStats  # noqa: E402
 
 
@@ -87,6 +88,11 @@ def udp_reader(port, names, q, stop):
             continue
         now = time.time()
         name = names.get(ip, ip)                  # IP inconnue -> on la garde comme nom
+        binaire, lignes = lignes_depuis_datagramme(data)
+        if binaire:                               # firmware depuis le 09/12 : paquet WSE1 de 1 a 5 trames
+            for line in lignes:
+                q.put((name, now, line))
+            continue
         buf = bufs.get(name, "") + data.decode("ascii", errors="replace")
         while "\n" in buf:
             line, buf = buf.split("\n", 1)
