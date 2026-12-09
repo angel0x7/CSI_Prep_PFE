@@ -1,0 +1,55 @@
+{
+ "bloc": "collecte2",
+ "sujet": "ESSAI",
+ "prise": "13_chute_marche_droite_centre_C",
+ "classe": "chute",
+ "consigne": "Chute sur le côté droit, en marchant. Tapis au centre, à 50 centimètres de l'émetteur. Après la chute : reste 5 s au sol, se relève, puis debout immobile.",
+ "zone": "centre",
+ "depart": "marche",
+ "sens": "droite",
+ "apres": "C",
+ "date": "2026-12-09",
+ "montage": "S_milieu",
+ "map": {
+  "192.168.4.203": "RX1",
+  "192.168.4.202": "RX2",
+  "192.168.4.201": "RX3",
+  "192.168.4.204": "RX4"
+ },
+ "debut_scenario_ms": 1796823822699,
+ "duree_scenario_s": 35,
+ "top_action_s": 8,
+ "ordres": [
+  [
+   0,
+   "Marche"
+  ],
+  [
+   8,
+   "CHUTE"
+  ],
+  [
+   16,
+   "Relève-toi"
+  ],
+  [
+   23,
+   "Debout"
+  ]
+ ],
+ "trames_par_s": {
+  "RX1": 88.5,
+  "RX2": 90.8,
+  "RX3": 90.7,
+  "RX4": 87.9
+ },
+ "numero": 13,
+ "total": 37,
+ "variante": "S_milieu",
+ "date_campagne": "2026-12-09",
+ "nb_rx": 4,
+ "nb_personnes": 1,
+ "activite": "chute",
+ "detail": "Chute sur le côté droit, en marchant. Tapis au centre, à 50 centimètres de l'émetteur. Après la chute : reste 5 s au sol, se relève, puis debout immobile.",
+ "ancien_chemin": "Modèle Posture/collecte/donnees/2026-12-09/ESSAI/13_chute_marche_droite_centre_C"
+}

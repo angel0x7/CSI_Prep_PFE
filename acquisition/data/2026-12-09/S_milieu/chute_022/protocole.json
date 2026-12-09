@@ -1,0 +1,55 @@
+{
+ "bloc": "collecte2",
+ "sujet": "ESSAI",
+ "prise": "29_chute_marche_genoux_Z2_D",
+ "classe": "chute",
+ "consigne": "Chute en s'effondrant sur les genoux (malaise), en marchant. Tapis côté RX2. Après la chute : se relève vite, puis marche.",
+ "zone": "Z2",
+ "depart": "marche",
+ "sens": "genoux",
+ "apres": "D",
+ "date": "2026-12-09",
+ "montage": "S_milieu",
+ "map": {
+  "192.168.4.203": "RX1",
+  "192.168.4.202": "RX2",
+  "192.168.4.201": "RX3",
+  "192.168.4.204": "RX4"
+ },
+ "debut_scenario_ms": 1796824669595,
+ "duree_scenario_s": 35,
+ "top_action_s": 8,
+ "ordres": [
+  [
+   0,
+   "Marche"
+  ],
+  [
+   8,
+   "CHUTE"
+  ],
+  [
+   11,
+   "Relève-toi"
+  ],
+  [
+   14,
+   "Marche"
+  ]
+ ],
+ "trames_par_s": {
+  "RX1": 90.1,
+  "RX2": 90.9,
+  "RX3": 90.7,
+  "RX4": 87.5
+ },
+ "numero": 29,
+ "total": 37,
+ "variante": "S_milieu",
+ "date_campagne": "2026-12-09",
+ "nb_rx": 4,
+ "nb_personnes": 1,
+ "activite": "chute",
+ "detail": "Chute en s'effondrant sur les genoux (malaise), en marchant. Tapis côté RX2. Après la chute : se relève vite, puis marche.",
+ "ancien_chemin": "Modèle Posture/collecte/donnees/2026-12-09/ESSAI/29_chute_marche_genoux_Z2_D"
+}

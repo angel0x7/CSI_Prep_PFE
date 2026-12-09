@@ -14,7 +14,7 @@ data/
         summary.json        trames/s, pertes, synchronisation des RX (enregistrement brut)
 ```
 
-**Activités** : `vide`, `debout`, `assis`, `marche`, `chute`, `s-asseoir`, `se-lever`, `s-allonger`, `localisation` (16 repères, ordre dans `detail`), `allers-retours`, `aveugle` (vérité non notée), `positions-aveugle` (16 cases inconnues), `test` (essais techniques).
+**Activités** : `vide`, `debout`, `assis`, `marche`, `chute`, `s-asseoir`, `se-lever`, `s-allonger`, `localisation` (16 repères, ordre dans `detail`), `allers-retours`, `aveugle` (vérité non notée), `positions-aveugle` (16 cases inconnues), `test` (essais techniques), `entree` (entrée dans la pièce vide), `ramasser`, `s-asseoir-sol` (s'asseoir par terre).
 Les personnes ne sont plus distinguées dans les noms (ancien sujet éventuel dans `protocole.json`). Exception : le 10/11, `Npers` = **nombre de personnes dans la pièce**.
 
 **Qualité** (`index.csv`) : `ok` si toutes les pertes ≤ 5 %, `degradee` au-delà, `inutilisable` si < 100 trames. Pour les prises courtes du 07/12, `fps_RXn` est calculé sur la prise recoupée.
@@ -45,9 +45,9 @@ sel = idx[(idx.activite == 'chute') & (idx.variante == 'S_milieu') & (idx.qualit
 | 2026-12-07 | S_milieu | 4 | allers-retours 1 · assis 9 · aveugle 8 · chute 32 · debout 7 · localisation 3 · marche 8 · positions-aveugle 1 · s-allonger 6 · s-asseoir 6 · se-lever 8 · vide 15 | 72 / 32 / 0 | salle de classe, 4 RX, **S au milieu** du carré 4 × 4 m. Prises de 20 s (top à 8 s), 32 chutes, localisation, tests à l'aveugle |
 | 2026-12-07 | S_position1 | 4 | allers-retours 1 · vide 5 | 5 / 1 / 0 | salle de classe, 4 RX, S en position 1 (matin) |
 | 2026-12-09 | S_milieu_ancien_firmware | 4 | test 17 | 0 / 0 / 17 | tests de réception, ancien firmware : RX qui décrochent tour à tour (voir `2026-12-09/README.md`) |
-| 2026-12-09 | S_milieu | 4 | test 4 | 0 / 4 / 0 | tests après **reflash (format binaire)** : RX2-4 ≈ 91 trames/s, < 1,1 % de pertes ; RX1 encore faible |
+| 2026-12-09 | S_milieu | 4 | aveugle 2 · chute 24 · entree 4 · ramasser 2 · s-allonger 3 · s-asseoir 2 · s-asseoir-sol 2 · test 4 | 32 / 11 / 0 | tests après **reflash (format binaire)**, puis **collecte n° 2 guidée à voix haute** (24 chutes variées, 35 s, top à 8 s : en marchant / debout / de la chaise, puis reste au sol, bouge, se relève) et 2 tests en direct (voir `2026-12-09/README.md`) |
 
-**Total : 454 prises.**
+**Total : 493 prises.**
 
 Les README de séance (journal, plans de prises, montage, repères) sont dans le dossier de leur date. Ils citent parfois les anciens noms de dossiers : la colonne `ancien_chemin` de `index.csv` donne la correspondance.
 

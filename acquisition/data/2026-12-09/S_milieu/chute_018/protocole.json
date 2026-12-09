@@ -1,0 +1,51 @@
+{
+ "bloc": "collecte2",
+ "sujet": "ESSAI",
+ "prise": "21_chute_debout_arriere_Z2_B",
+ "classe": "chute",
+ "consigne": "Chute en arrière, depuis debout immobile. Tapis côté RX2. Après la chute : bouge au sol, essaie de se relever sans y arriver.",
+ "zone": "Z2",
+ "depart": "debout",
+ "sens": "arriere",
+ "apres": "B",
+ "date": "2026-12-09",
+ "montage": "S_milieu",
+ "map": {
+  "192.168.4.203": "RX1",
+  "192.168.4.202": "RX2",
+  "192.168.4.201": "RX3",
+  "192.168.4.204": "RX4"
+ },
+ "debut_scenario_ms": 1796824266124,
+ "duree_scenario_s": 35,
+ "top_action_s": 8,
+ "ordres": [
+  [
+   0,
+   "Debout"
+  ],
+  [
+   8,
+   "CHUTE"
+  ],
+  [
+   12,
+   "Bouge"
+  ]
+ ],
+ "trames_par_s": {
+  "RX1": 90.2,
+  "RX2": 91.0,
+  "RX3": 90.9,
+  "RX4": 87.8
+ },
+ "numero": 21,
+ "total": 37,
+ "variante": "S_milieu",
+ "date_campagne": "2026-12-09",
+ "nb_rx": 4,
+ "nb_personnes": 1,
+ "activite": "chute",
+ "detail": "Chute en arrière, depuis debout immobile. Tapis côté RX2. Après la chute : bouge au sol, essaie de se relever sans y arriver.",
+ "ancien_chemin": "Modèle Posture/collecte/donnees/2026-12-09/ESSAI/21_chute_debout_arriere_Z2_B"
+}

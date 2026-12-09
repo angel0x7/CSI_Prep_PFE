@@ -1,0 +1,51 @@
+{
+ "bloc": "collecte2",
+ "sujet": "ESSAI",
+ "prise": "25_chaise2_Z1",
+ "classe": "pas_chute",
+ "consigne": "Pas de chute. S'asseoir sur la chaise, puis se lever. Tapis côté RX1.",
+ "zone": "Z1",
+ "depart": "",
+ "sens": "",
+ "apres": "",
+ "date": "2026-12-09",
+ "montage": "S_milieu",
+ "map": {
+  "192.168.4.203": "RX1",
+  "192.168.4.202": "RX2",
+  "192.168.4.201": "RX3",
+  "192.168.4.204": "RX4"
+ },
+ "debut_scenario_ms": 1796824457909,
+ "duree_scenario_s": 25,
+ "top_action_s": null,
+ "ordres": [
+  [
+   0,
+   "Debout"
+  ],
+  [
+   8,
+   "Assieds-toi"
+  ],
+  [
+   15,
+   "Lève-toi"
+  ]
+ ],
+ "trames_par_s": {
+  "RX1": 90.3,
+  "RX2": 90.8,
+  "RX3": 90.8,
+  "RX4": 88.0
+ },
+ "numero": 25,
+ "total": 37,
+ "variante": "S_milieu",
+ "date_campagne": "2026-12-09",
+ "nb_rx": 4,
+ "nb_personnes": 1,
+ "activite": "s-asseoir",
+ "detail": "Pas de chute. S'asseoir sur la chaise, puis se lever. Tapis côté RX1.",
+ "ancien_chemin": "Modèle Posture/collecte/donnees/2026-12-09/ESSAI/25_chaise2_Z1"
+}

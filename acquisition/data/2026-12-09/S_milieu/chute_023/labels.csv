@@ -1,0 +1,4 @@
+debut_ms,fin_ms,debut_s,fin_s,etiquette,detail
+1796824770380,1796824778380,0.0,8.0,debout,centre/B
+1796824778380,1796824781380,8.0,11.0,chute,centre/B
+1796824781380,1796824805380,11.0,35.0,au_sol_mouvement,centre/B

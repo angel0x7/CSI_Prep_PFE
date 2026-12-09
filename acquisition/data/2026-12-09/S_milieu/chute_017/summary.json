@@ -1,0 +1,30 @@
+{
+ "date": "20261209_145010",
+ "receivers": {
+  "RX1": {
+   "frames": 3139,
+   "duration_s": 34.99,
+   "mean_fps": 89.7,
+   "loss_pct": 1.34
+  },
+  "RX2": {
+   "frames": 3173,
+   "duration_s": 34.99,
+   "mean_fps": 90.7,
+   "loss_pct": 0.27
+  },
+  "RX3": {
+   "frames": 3169,
+   "duration_s": 34.99,
+   "mean_fps": 90.6,
+   "loss_pct": 0.4
+  },
+  "RX4": {
+   "frames": 3044,
+   "duration_s": 34.99,
+   "mean_fps": 87.0,
+   "loss_pct": 4.33
+  }
+ },
+ "note": "pertes estimées depuis les écarts entre trames (CSV sans numéro de trame)"
+}

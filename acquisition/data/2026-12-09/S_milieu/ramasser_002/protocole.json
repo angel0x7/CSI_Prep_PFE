@@ -1,0 +1,51 @@
+{
+ "bloc": "collecte2",
+ "sujet": "ESSAI",
+ "prise": "35_ramasser2_centre",
+ "classe": "pas_chute",
+ "consigne": "Pas de chute. Marcher, se baisser pour ramasser un objet, repartir. Tapis au centre, à 50 centimètres de l'émetteur.",
+ "zone": "centre",
+ "depart": "",
+ "sens": "",
+ "apres": "",
+ "date": "2026-12-09",
+ "montage": "S_milieu",
+ "map": {
+  "192.168.4.203": "RX1",
+  "192.168.4.202": "RX2",
+  "192.168.4.201": "RX3",
+  "192.168.4.204": "RX4"
+ },
+ "debut_scenario_ms": 1796824972002,
+ "duree_scenario_s": 25,
+ "top_action_s": null,
+ "ordres": [
+  [
+   0,
+   "Marche"
+  ],
+  [
+   8,
+   "Ramasse"
+  ],
+  [
+   13,
+   "Marche"
+  ]
+ ],
+ "trames_par_s": {
+  "RX1": 90.2,
+  "RX2": 90.7,
+  "RX3": 90.6,
+  "RX4": 87.8
+ },
+ "numero": 35,
+ "total": 37,
+ "variante": "S_milieu",
+ "date_campagne": "2026-12-09",
+ "nb_rx": 4,
+ "nb_personnes": 1,
+ "activite": "ramasser",
+ "detail": "Pas de chute. Marcher, se baisser pour ramasser un objet, repartir. Tapis au centre, à 50 centimètres de l'émetteur.",
+ "ancien_chemin": "Modèle Posture/collecte/donnees/2026-12-09/ESSAI/35_ramasser2_centre"
+}

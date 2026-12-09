@@ -1,0 +1,47 @@
+{
+ "bloc": "collecte2",
+ "sujet": "ESSAI",
+ "prise": "14_chute_debout_avant_Z1_A",
+ "classe": "chute",
+ "consigne": "Chute vers l'avant, depuis debout immobile. Tapis côté RX1. Après la chute : reste immobile au sol jusqu'à la fin.",
+ "zone": "Z1",
+ "depart": "debout",
+ "sens": "avant",
+ "apres": "A",
+ "date": "2026-12-09",
+ "montage": "S_milieu",
+ "map": {
+  "192.168.4.203": "RX1",
+  "192.168.4.202": "RX2",
+  "192.168.4.201": "RX3",
+  "192.168.4.204": "RX4"
+ },
+ "debut_scenario_ms": 1796823878101,
+ "duree_scenario_s": 35,
+ "top_action_s": 8,
+ "ordres": [
+  [
+   0,
+   "Debout"
+  ],
+  [
+   8,
+   "CHUTE"
+  ]
+ ],
+ "trames_par_s": {
+  "RX1": 88.9,
+  "RX2": 90.9,
+  "RX3": 90.7,
+  "RX4": 88.2
+ },
+ "numero": 14,
+ "total": 37,
+ "variante": "S_milieu",
+ "date_campagne": "2026-12-09",
+ "nb_rx": 4,
+ "nb_personnes": 1,
+ "activite": "chute",
+ "detail": "Chute vers l'avant, depuis debout immobile. Tapis côté RX1. Après la chute : reste immobile au sol jusqu'à la fin.",
+ "ancien_chemin": "Modèle Posture/collecte/donnees/2026-12-09/ESSAI/14_chute_debout_avant_Z1_A"
+}

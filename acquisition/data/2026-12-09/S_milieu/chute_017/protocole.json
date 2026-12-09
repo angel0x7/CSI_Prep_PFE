@@ -1,0 +1,55 @@
+{
+ "bloc": "collecte2",
+ "sujet": "ESSAI",
+ "prise": "20_chute_debout_droite_Z1_D",
+ "classe": "chute",
+ "consigne": "Chute sur le côté droit, depuis debout immobile. Tapis côté RX1. Après la chute : se relève vite, puis marche.",
+ "zone": "Z1",
+ "depart": "debout",
+ "sens": "droite",
+ "apres": "D",
+ "date": "2026-12-09",
+ "montage": "S_milieu",
+ "map": {
+  "192.168.4.203": "RX1",
+  "192.168.4.202": "RX2",
+  "192.168.4.201": "RX3",
+  "192.168.4.204": "RX4"
+ },
+ "debut_scenario_ms": 1796824210678,
+ "duree_scenario_s": 35,
+ "top_action_s": 8,
+ "ordres": [
+  [
+   0,
+   "Debout"
+  ],
+  [
+   8,
+   "CHUTE"
+  ],
+  [
+   11,
+   "Relève-toi"
+  ],
+  [
+   14,
+   "Marche"
+  ]
+ ],
+ "trames_par_s": {
+  "RX1": 89.7,
+  "RX2": 90.7,
+  "RX3": 90.5,
+  "RX4": 87.0
+ },
+ "numero": 20,
+ "total": 37,
+ "variante": "S_milieu",
+ "date_campagne": "2026-12-09",
+ "nb_rx": 4,
+ "nb_personnes": 1,
+ "activite": "chute",
+ "detail": "Chute sur le côté droit, depuis debout immobile. Tapis côté RX1. Après la chute : se relève vite, puis marche.",
+ "ancien_chemin": "Modèle Posture/collecte/donnees/2026-12-09/ESSAI/20_chute_debout_droite_Z1_D"
+}

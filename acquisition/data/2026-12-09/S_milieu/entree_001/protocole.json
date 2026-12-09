@@ -1,0 +1,47 @@
+{
+ "bloc": "collecte2",
+ "sujet": "ESSAI",
+ "prise": "22_entree1_Z1",
+ "classe": "pas_chute",
+ "consigne": "Pas de chute. Pièce vide au départ : attendre dehors, entrer au signal, puis marcher. Tapis côté RX1.",
+ "zone": "Z1",
+ "depart": "",
+ "sens": "",
+ "apres": "",
+ "date": "2026-12-09",
+ "montage": "S_milieu",
+ "map": {
+  "192.168.4.203": "RX1",
+  "192.168.4.202": "RX2",
+  "192.168.4.201": "RX3",
+  "192.168.4.204": "RX4"
+ },
+ "debut_scenario_ms": 1796824321562,
+ "duree_scenario_s": 25,
+ "top_action_s": null,
+ "ordres": [
+  [
+   8,
+   "Entre"
+  ],
+  [
+   13,
+   "Marche"
+  ]
+ ],
+ "trames_par_s": {
+  "RX1": 90.2,
+  "RX2": 90.8,
+  "RX3": 90.8,
+  "RX4": 86.0
+ },
+ "numero": 22,
+ "total": 37,
+ "variante": "S_milieu",
+ "date_campagne": "2026-12-09",
+ "nb_rx": 4,
+ "nb_personnes": 1,
+ "activite": "entree",
+ "detail": "Pas de chute. Pièce vide au départ : attendre dehors, entrer au signal, puis marcher. Tapis côté RX1.",
+ "ancien_chemin": "Modèle Posture/collecte/donnees/2026-12-09/ESSAI/22_entree1_Z1"
+}

@@ -1,0 +1,47 @@
+{
+ "bloc": "collecte2",
+ "sujet": "ESSAI",
+ "prise": "05_chute_marche_genoux_Z4_A",
+ "classe": "chute",
+ "consigne": "Chute en s'effondrant sur les genoux (malaise), en marchant. Tapis côté RX4. Après la chute : reste immobile au sol jusqu'à la fin.",
+ "zone": "Z4",
+ "depart": "marche",
+ "sens": "genoux",
+ "apres": "A",
+ "date": "2026-12-09",
+ "montage": "S_milieu",
+ "map": {
+  "192.168.4.203": "RX1",
+  "192.168.4.202": "RX2",
+  "192.168.4.201": "RX3",
+  "192.168.4.204": "RX4"
+ },
+ "debut_scenario_ms": 1796823379371,
+ "duree_scenario_s": 35,
+ "top_action_s": 8,
+ "ordres": [
+  [
+   0,
+   "Marche"
+  ],
+  [
+   8,
+   "CHUTE"
+  ]
+ ],
+ "trames_par_s": {
+  "RX1": 88.7,
+  "RX2": 90.0,
+  "RX3": 90.8,
+  "RX4": 88.2
+ },
+ "numero": 5,
+ "total": 37,
+ "variante": "S_milieu",
+ "date_campagne": "2026-12-09",
+ "nb_rx": 4,
+ "nb_personnes": 1,
+ "activite": "chute",
+ "detail": "Chute en s'effondrant sur les genoux (malaise), en marchant. Tapis côté RX4. Après la chute : reste immobile au sol jusqu'à la fin.",
+ "ancien_chemin": "Modèle Posture/collecte/donnees/2026-12-09/ESSAI/05_chute_marche_genoux_Z4_A"
+}

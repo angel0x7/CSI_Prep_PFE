@@ -1,0 +1,21 @@
+{
+ "variante": "S_milieu",
+ "date_campagne": "2026-12-09",
+ "nb_rx": 4,
+ "nb_personnes": 1,
+ "bloc": "direct",
+ "sujet": "",
+ "prise": "20261209_124552",
+ "date": "2026-12-09",
+ "montage": "S_milieu",
+ "activite": "aveugle",
+ "detail": "test en direct (temps_reel_3rx) : entrée vers 12:46:20, chute vers 12:47:30 (heures approximatives, notées après coup)",
+ "ancien_chemin": "Modèle Posture/mode_3rx/enregistrements/20261209_124552",
+ "map": {
+  "192.168.4.201": "RX1",
+  "192.168.4.202": "RX2",
+  "192.168.4.203": "RX3",
+  "192.168.4.204": "RX4"
+ },
+ "note": "IP -> RX par défaut de temps_reel : RX1 et RX3 sont donc échangés par rapport aux coins"
+}

@@ -1,0 +1,55 @@
+{
+ "bloc": "collecte2",
+ "sujet": "ESSAI",
+ "prise": "08_chute_marche_genoux_Z1_C",
+ "classe": "chute",
+ "consigne": "Chute en s'effondrant sur les genoux (malaise), en marchant. Tapis côté RX1. Après la chute : reste 5 s au sol, se relève, puis debout immobile.",
+ "zone": "Z1",
+ "depart": "marche",
+ "sens": "genoux",
+ "apres": "C",
+ "date": "2026-12-09",
+ "montage": "S_milieu",
+ "map": {
+  "192.168.4.203": "RX1",
+  "192.168.4.202": "RX2",
+  "192.168.4.201": "RX3",
+  "192.168.4.204": "RX4"
+ },
+ "debut_scenario_ms": 1796823545618,
+ "duree_scenario_s": 35,
+ "top_action_s": 8,
+ "ordres": [
+  [
+   0,
+   "Marche"
+  ],
+  [
+   8,
+   "CHUTE"
+  ],
+  [
+   16,
+   "Relève-toi"
+  ],
+  [
+   23,
+   "Debout"
+  ]
+ ],
+ "trames_par_s": {
+  "RX1": 89.1,
+  "RX2": 90.7,
+  "RX3": 90.6,
+  "RX4": 88.0
+ },
+ "numero": 8,
+ "total": 37,
+ "variante": "S_milieu",
+ "date_campagne": "2026-12-09",
+ "nb_rx": 4,
+ "nb_personnes": 1,
+ "activite": "chute",
+ "detail": "Chute en s'effondrant sur les genoux (malaise), en marchant. Tapis côté RX1. Après la chute : reste 5 s au sol, se relève, puis debout immobile.",
+ "ancien_chemin": "Modèle Posture/collecte/donnees/2026-12-09/ESSAI/08_chute_marche_genoux_Z1_C"
+}

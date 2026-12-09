@@ -1,0 +1,55 @@
+{
+ "bloc": "collecte2",
+ "sujet": "ESSAI",
+ "prise": "10_chute_debout_avant_Z4_D",
+ "classe": "chute",
+ "consigne": "Chute vers l'avant, depuis debout immobile. Tapis côté RX4. Après la chute : se relève vite, puis marche.",
+ "zone": "Z4",
+ "depart": "debout",
+ "sens": "avant",
+ "apres": "D",
+ "date": "2026-12-09",
+ "montage": "S_milieu",
+ "map": {
+  "192.168.4.203": "RX1",
+  "192.168.4.202": "RX2",
+  "192.168.4.201": "RX3",
+  "192.168.4.204": "RX4"
+ },
+ "debut_scenario_ms": 1796823656449,
+ "duree_scenario_s": 35,
+ "top_action_s": 8,
+ "ordres": [
+  [
+   0,
+   "Debout"
+  ],
+  [
+   8,
+   "CHUTE"
+  ],
+  [
+   11,
+   "Relève-toi"
+  ],
+  [
+   14,
+   "Marche"
+  ]
+ ],
+ "trames_par_s": {
+  "RX1": 88.7,
+  "RX2": 90.5,
+  "RX3": 90.6,
+  "RX4": 87.3
+ },
+ "numero": 10,
+ "total": 37,
+ "variante": "S_milieu",
+ "date_campagne": "2026-12-09",
+ "nb_rx": 4,
+ "nb_personnes": 1,
+ "activite": "chute",
+ "detail": "Chute vers l'avant, depuis debout immobile. Tapis côté RX4. Après la chute : se relève vite, puis marche.",
+ "ancien_chemin": "Modèle Posture/collecte/donnees/2026-12-09/ESSAI/10_chute_debout_avant_Z4_D"
+}

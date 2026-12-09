@@ -1,0 +1,51 @@
+{
+ "bloc": "collecte2",
+ "sujet": "ESSAI",
+ "prise": "12_chute_marche_droite_Z4_B",
+ "classe": "chute",
+ "consigne": "Chute sur le côté droit, en marchant. Tapis côté RX4. Après la chute : bouge au sol, essaie de se relever sans y arriver.",
+ "zone": "Z4",
+ "depart": "marche",
+ "sens": "droite",
+ "apres": "B",
+ "date": "2026-12-09",
+ "montage": "S_milieu",
+ "map": {
+  "192.168.4.203": "RX1",
+  "192.168.4.202": "RX2",
+  "192.168.4.201": "RX3",
+  "192.168.4.204": "RX4"
+ },
+ "debut_scenario_ms": 1796823767342,
+ "duree_scenario_s": 35,
+ "top_action_s": 8,
+ "ordres": [
+  [
+   0,
+   "Marche"
+  ],
+  [
+   8,
+   "CHUTE"
+  ],
+  [
+   12,
+   "Bouge"
+  ]
+ ],
+ "trames_par_s": {
+  "RX1": 89.3,
+  "RX2": 90.6,
+  "RX3": 90.5,
+  "RX4": 87.9
+ },
+ "numero": 12,
+ "total": 37,
+ "variante": "S_milieu",
+ "date_campagne": "2026-12-09",
+ "nb_rx": 4,
+ "nb_personnes": 1,
+ "activite": "chute",
+ "detail": "Chute sur le côté droit, en marchant. Tapis côté RX4. Après la chute : bouge au sol, essaie de se relever sans y arriver.",
+ "ancien_chemin": "Modèle Posture/collecte/donnees/2026-12-09/ESSAI/12_chute_marche_droite_Z4_B"
+}

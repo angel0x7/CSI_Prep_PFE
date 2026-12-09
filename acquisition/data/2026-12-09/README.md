@@ -32,3 +32,22 @@ réception de 20 s** (`test_NNN`, étiquette `test`) : aucune prise d'activité 
 | test_004 | 33,5 /s | 91,1 /s | 90,6 /s | 90,1 /s |
 
 Ces tests servent à documenter la qualité du réseau ; ils ne contiennent aucune activité à apprendre.
+
+## Collecte n° 2 guidée à voix haute (après-midi, `S_milieu/`)
+
+Enregistrée avec `Modèle Posture/collecte/collecte_chutes.py` (consignes dites par les haut-parleurs, aucune touche),
+1 personne (sujet « ESSAI »), tapis au sol. **Les cartes RX1 et RX3 étaient échangées dans la pièce** : la collecte
+les a remises dans l'ordre des coins par IP (`192.168.4.203=RX1`, `.201=RX3`, cf. `map` de `protocole.json`).
+
+- `chute_001`…`chute_024` : prises de 35 s, top « chute » à 8 s. Départ en marchant / debout / de la chaise,
+  5 sens (avant, arrière, gauche, droite, genoux), 5 zones. Après la chute (`apres` dans `protocole.json`) :
+  A reste immobile au sol, B bouge au sol, C se relève lentement, D se relève et repart en marchant.
+- Gestes qui ressemblent à une chute (25 s, action à 8 s) : `entree` (pièce vide puis entrée), `s-allonger`,
+  `s-asseoir-sol`, `ramasser`, `s-asseoir` (s'asseoir sur la chaise puis se lever).
+- `labels.csv` : phases étiquetées (`debout`, `marche`, `chute`, `au_sol`, `au_sol_mouvement`, `releve`, `entree`...).
+- `summary.json` : pertes **estimées** depuis les écarts entre trames (les CSV n'ont pas de numéro de trame).
+
+Tests en direct (`temps_reel_3rx.py --enregistrer`, IP par défaut, donc RX1 / RX3 échangés par rapport aux coins) :
+`aveugle_001` (12:27, actions non notées) et `aveugle_002` (12:45, entrée vers 12:46:20, chute vers 12:47:30,
+heures approximatives). L'enregistrement de 12:02 est écarté (fichiers corrompus).
+Modèle entraîné sur ces données : branche `Maxime`, dossier `modele_chute_v2/`.

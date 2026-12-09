@@ -1,0 +1,51 @@
+{
+ "bloc": "collecte2",
+ "sujet": "ESSAI",
+ "prise": "28_chute_debout_gauche_Z3_B",
+ "classe": "chute",
+ "consigne": "Chute sur le côté gauche, depuis debout immobile. Tapis côté RX3. Après la chute : bouge au sol, essaie de se relever sans y arriver.",
+ "zone": "Z3",
+ "depart": "debout",
+ "sens": "gauche",
+ "apres": "B",
+ "date": "2026-12-09",
+ "montage": "S_milieu",
+ "map": {
+  "192.168.4.203": "RX1",
+  "192.168.4.202": "RX2",
+  "192.168.4.201": "RX3",
+  "192.168.4.204": "RX4"
+ },
+ "debut_scenario_ms": 1796824614177,
+ "duree_scenario_s": 35,
+ "top_action_s": 8,
+ "ordres": [
+  [
+   0,
+   "Debout"
+  ],
+  [
+   8,
+   "CHUTE"
+  ],
+  [
+   12,
+   "Bouge"
+  ]
+ ],
+ "trames_par_s": {
+  "RX1": 90.5,
+  "RX2": 90.9,
+  "RX3": 90.8,
+  "RX4": 88.1
+ },
+ "numero": 28,
+ "total": 37,
+ "variante": "S_milieu",
+ "date_campagne": "2026-12-09",
+ "nb_rx": 4,
+ "nb_personnes": 1,
+ "activite": "chute",
+ "detail": "Chute sur le côté gauche, depuis debout immobile. Tapis côté RX3. Après la chute : bouge au sol, essaie de se relever sans y arriver.",
+ "ancien_chemin": "Modèle Posture/collecte/donnees/2026-12-09/ESSAI/28_chute_debout_gauche_Z3_B"
+}

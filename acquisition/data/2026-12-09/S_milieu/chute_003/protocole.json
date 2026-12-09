@@ -1,0 +1,47 @@
+{
+ "bloc": "collecte2",
+ "sujet": "ESSAI",
+ "prise": "06_chute_chaise_glisse_centre_A",
+ "classe": "chute",
+ "consigne": "Chute en glissant vers l'avant, depuis la chaise. Tapis au centre, à 50 centimètres de l'émetteur. Après la chute : reste immobile au sol jusqu'à la fin.",
+ "zone": "centre",
+ "depart": "chaise",
+ "sens": "glisse",
+ "apres": "A",
+ "date": "2026-12-09",
+ "montage": "S_milieu",
+ "map": {
+  "192.168.4.203": "RX1",
+  "192.168.4.202": "RX2",
+  "192.168.4.201": "RX3",
+  "192.168.4.204": "RX4"
+ },
+ "debut_scenario_ms": 1796823434780,
+ "duree_scenario_s": 35,
+ "top_action_s": 8,
+ "ordres": [
+  [
+   0,
+   "Assis"
+  ],
+  [
+   8,
+   "CHUTE"
+  ]
+ ],
+ "trames_par_s": {
+  "RX1": 89.0,
+  "RX2": 90.4,
+  "RX3": 90.6,
+  "RX4": 78.8
+ },
+ "numero": 6,
+ "total": 37,
+ "variante": "S_milieu",
+ "date_campagne": "2026-12-09",
+ "nb_rx": 4,
+ "nb_personnes": 1,
+ "activite": "chute",
+ "detail": "Chute en glissant vers l'avant, depuis la chaise. Tapis au centre, à 50 centimètres de l'émetteur. Après la chute : reste immobile au sol jusqu'à la fin.",
+ "ancien_chemin": "Modèle Posture/collecte/donnees/2026-12-09/ESSAI/06_chute_chaise_glisse_centre_A"
+}

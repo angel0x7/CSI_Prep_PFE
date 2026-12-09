@@ -1,0 +1,47 @@
+{
+ "bloc": "collecte2",
+ "sujet": "ESSAI",
+ "prise": "30_s-allonger3_Z4",
+ "classe": "pas_chute",
+ "consigne": "Pas de chute. S'allonger doucement sur le tapis et rester allongé. Tapis côté RX4.",
+ "zone": "Z4",
+ "depart": "",
+ "sens": "",
+ "apres": "",
+ "date": "2026-12-09",
+ "montage": "S_milieu",
+ "map": {
+  "192.168.4.203": "RX1",
+  "192.168.4.202": "RX2",
+  "192.168.4.201": "RX3",
+  "192.168.4.204": "RX4"
+ },
+ "debut_scenario_ms": 1796824724957,
+ "duree_scenario_s": 25,
+ "top_action_s": null,
+ "ordres": [
+  [
+   0,
+   "Debout"
+  ],
+  [
+   8,
+   "Allonge-toi"
+  ]
+ ],
+ "trames_par_s": {
+  "RX1": 90.0,
+  "RX2": 90.8,
+  "RX3": 90.8,
+  "RX4": 87.2
+ },
+ "numero": 30,
+ "total": 37,
+ "variante": "S_milieu",
+ "date_campagne": "2026-12-09",
+ "nb_rx": 4,
+ "nb_personnes": 1,
+ "activite": "s-allonger",
+ "detail": "Pas de chute. S'allonger doucement sur le tapis et rester allongé. Tapis côté RX4.",
+ "ancien_chemin": "Modèle Posture/collecte/donnees/2026-12-09/ESSAI/30_s-allonger3_Z4"
+}

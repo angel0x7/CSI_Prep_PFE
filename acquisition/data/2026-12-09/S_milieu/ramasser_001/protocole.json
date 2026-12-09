@@ -1,0 +1,51 @@
+{
+ "bloc": "collecte2",
+ "sujet": "ESSAI",
+ "prise": "03_ramasser1_Z4",
+ "classe": "pas_chute",
+ "consigne": "Pas de chute. Marcher, se baisser pour ramasser un objet, repartir. Tapis côté RX4.",
+ "zone": "Z4",
+ "depart": "",
+ "sens": "",
+ "apres": "",
+ "date": "2026-12-09",
+ "montage": "S_milieu",
+ "map": {
+  "192.168.4.203": "RX1",
+  "192.168.4.202": "RX2",
+  "192.168.4.201": "RX3",
+  "192.168.4.204": "RX4"
+ },
+ "debut_scenario_ms": 1796823278524,
+ "duree_scenario_s": 25,
+ "top_action_s": null,
+ "ordres": [
+  [
+   0,
+   "Marche"
+  ],
+  [
+   8,
+   "Ramasse"
+  ],
+  [
+   13,
+   "Marche"
+  ]
+ ],
+ "trames_par_s": {
+  "RX1": 89.4,
+  "RX2": 90.1,
+  "RX3": 90.8,
+  "RX4": 87.8
+ },
+ "numero": 3,
+ "total": 37,
+ "variante": "S_milieu",
+ "date_campagne": "2026-12-09",
+ "nb_rx": 4,
+ "nb_personnes": 1,
+ "activite": "ramasser",
+ "detail": "Pas de chute. Marcher, se baisser pour ramasser un objet, repartir. Tapis côté RX4.",
+ "ancien_chemin": "Modèle Posture/collecte/donnees/2026-12-09/ESSAI/03_ramasser1_Z4"
+}
