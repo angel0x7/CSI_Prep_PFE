@@ -44,8 +44,10 @@ sel = idx[(idx.activite == 'chute') & (idx.variante == 'S_milieu') & (idx.qualit
 | 2026-12-01 | — | 4 | localisation 6 · vide 2 | 0 / 8 / 0 | salle de classe, 4 RX, S en position 1. Localisation : 16 repères, ordres 1 à 6 |
 | 2026-12-07 | S_milieu | 4 | allers-retours 1 · assis 9 · aveugle 8 · chute 32 · debout 7 · localisation 3 · marche 8 · positions-aveugle 1 · s-allonger 6 · s-asseoir 6 · se-lever 8 · vide 15 | 72 / 32 / 0 | salle de classe, 4 RX, **S au milieu** du carré 4 × 4 m. Prises de 20 s (top à 8 s), 32 chutes, localisation, tests à l'aveugle |
 | 2026-12-07 | S_position1 | 4 | allers-retours 1 · vide 5 | 5 / 1 / 0 | salle de classe, 4 RX, S en position 1 (matin) |
+| 2026-12-09 | S_milieu_ancien_firmware | 4 | test 17 | 0 / 0 / 17 | tests de réception, ancien firmware : RX qui décrochent tour à tour (voir `2026-12-09/README.md`) |
+| 2026-12-09 | S_milieu | 4 | test 4 | 0 / 4 / 0 | tests après **reflash (format binaire)** : RX2-4 ≈ 91 trames/s, < 1,1 % de pertes ; RX1 encore faible |
 
-**Total : 433 prises.**
+**Total : 454 prises.**
 
 Les README de séance (journal, plans de prises, montage, repères) sont dans le dossier de leur date. Ils citent parfois les anciens noms de dossiers : la colonne `ancien_chemin` de `index.csv` donne la correspondance.
 
