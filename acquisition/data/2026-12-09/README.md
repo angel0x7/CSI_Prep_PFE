@@ -32,3 +32,14 @@ réception de 20 s** (`test_NNN`, étiquette `test`) : aucune prise d'activité 
 | test_004 | 33,5 /s | 91,1 /s | 90,6 /s | 90,1 /s |
 
 Ces tests servent à documenter la qualité du réseau ; ils ne contiennent aucune activité à apprendre.
+
+## Échange des cartes RX1 et RX3 (09/12 vers 11h45)
+
+Les cartes flashées « RX1 » (IP .201, MAC …a7:74) et « RX3 » (IP .203, MAC …af:d8) ont été **échangées de coin, sans reflash**.
+Depuis, plus aucune perte sur aucune carte. **Règle conservée : le nom d'un RX dans les fichiers = son coin**
+(RX1 = A1, RX2 = A4, RX3 = D4, RX4 = D1, comme les zones Z1-Z4). Pour la respecter, `enregistrer_classe.py` associe
+maintenant chaque coin à l'IP de la carte qui s'y trouve (`IP_PAR_COIN` : RX1 <- .203, RX3 <- .201) et l'écrit dans
+`protocole.json` → `cartes`. Les tests `test_001` à `test_010` de `S_milieu/` ont été faits AVANT l'échange (noms = coins).
+
+Pour enregistrer avec un autre outil (`record_multi.py`, `temps_reel.py`), utiliser la même correspondance :
+`--map 192.168.4.203=RX1 192.168.4.202=RX2 192.168.4.201=RX3 192.168.4.204=RX4`

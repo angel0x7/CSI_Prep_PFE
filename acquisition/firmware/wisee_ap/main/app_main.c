@@ -25,11 +25,13 @@
 
 static const char *TAG = "wisee_ap";
 
-/* MAC d'usine des recepteurs (relevees le 09/12/2026) : pour nommer les appareils dans le journal */
+/* MAC d'usine des recepteurs : pour nommer les appareils dans le journal.
+ * 09/12/2026 apres-midi : les cartes ...a7:74 et ...af:d8 ont echange de coin ET de RX_ID
+ * (le nom suit toujours le coin : RX1 = A1, RX2 = A4, RX3 = D4, RX4 = D1, comme les zones). */
 static const struct { uint8_t mac[6]; const char *nom; } RX_CONNUS[] = {
-    {{0xa4, 0xcb, 0x8f, 0xd5, 0xa7, 0x74}, "RX1"},
+    {{0xa4, 0xcb, 0x8f, 0xd4, 0xaf, 0xd8}, "RX1"},
     {{0xa4, 0xcb, 0x8f, 0xd5, 0x35, 0xb4}, "RX2"},
-    {{0xa4, 0xcb, 0x8f, 0xd4, 0xaf, 0xd8}, "RX3"},
+    {{0xa4, 0xcb, 0x8f, 0xd5, 0xa7, 0x74}, "RX3"},
     {{0xa4, 0xcb, 0x8f, 0xd5, 0x4a, 0x10}, "RX4"},
 };
 

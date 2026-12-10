@@ -55,6 +55,11 @@ import time
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 RX_TOUS = ["RX1", "RX2", "RX3", "RX4"]
+# Le NOM d'un RX dans les fichiers = son COIN (RX1 = A1, RX2 = A4, RX3 = D4, RX4 = D1, comme les zones).
+# Adresse IP de la carte posee dans chaque coin (IP = 192.168.4.200 + RX_ID flashe dans la carte).
+# 09/12/2026 apres-midi : les cartes RX1 et RX3 ont echange de coin SANS reflash
+#   -> le coin RX1 (A1) contient la carte .203 et le coin RX3 (D4) la carte .201.
+IP_PAR_COIN = {"RX1": 203, "RX2": 202, "RX3": 201, "RX4": 204}
 SEUIL_FPS = 80        # plan 5.1 : >= 80 trames/s par recepteur
 SEUIL_PERTES = 5      # % : au-dessus, la prise est "degradee"
 MARGE_S = 10          # duree d'enregistrement en plus du scenario (demarrage de record_multi)
@@ -321,7 +326,7 @@ def une_prise(bloc, args, voix):
     nom = prochain_nom(dossier, base)
     total = sum(e[1] for e in etapes)
     rx = [m.split("=", 1)[1] for m in args.map] if args.map else args.rx
-    carte = args.map or ["192.168.4.%d=%s" % (200 + int(n[2:]), n) for n in args.rx]
+    carte = args.map or ["192.168.4.%d=%s" % (IP_PAR_COIN[n], n) for n in args.rx]
 
     print("\n" + "=" * 70)
     print(" %s / %s / %s   (%d etapes, %.0f s ~ %.1f min)   RX : %s"
@@ -393,7 +398,7 @@ def une_prise(bloc, args, voix):
              "sens": args.sens if bloc == "chute" else None,
              "debut_scenario_ms": int(round(t0 * 1000)), "duree_scenario_s": total,
              "etapes": [{"etiquette": e[0], "duree_s": e[1], "detail": e[2], "consigne": e[3]} for e in etapes],
-             "rx": rx, "note": args.note}
+             "rx": rx, "cartes": carte, "note": args.note}
     with open(os.path.join(sess_dir, "protocole.json"), "w", encoding="utf-8") as fh:
         json.dump(proto, fh, indent=2, ensure_ascii=False)
     bilan(sess_dir)
@@ -553,7 +558,7 @@ def une_prise_plan(p, args, voix, camp, sess_dir=None, bloc="prises"):
     dossier, nom = os.path.dirname(sess_dir), p["prise"]
     os.makedirs(dossier, exist_ok=True)
     rx = [m.split("=", 1)[1] for m in args.map] if args.map else args.rx
-    carte = args.map or ["192.168.4.%d=%s" % (200 + int(n[2:]), n) for n in args.rx]
+    carte = args.map or ["192.168.4.%d=%s" % (IP_PAR_COIN[n], n) for n in args.rx]
 
     for k in range(args.compte, 0, -1):
         sys.stdout.write("\r   depart dans %d s " % k)
@@ -611,7 +616,7 @@ def une_prise_plan(p, args, voix, camp, sess_dir=None, bloc="prises"):
              "csv_decoupe": {"debut_ms": t0_ms, "fin_ms": t0_ms + int(total * 1000), "par_rx": dec,
                              "remarque": "RXn.csv recoupes sur la duree de la prise ; RXn.txt et summary.json = enregistrement brut complet"},
              "etapes": [{"etiquette": e[0], "duree_s": e[1], "detail": e[2], "consigne": e[3]} for e in etapes],
-             "rx": rx, "note": args.note}
+             "rx": rx, "cartes": carte, "note": args.note}
     with open(os.path.join(sess_dir, "protocole.json"), "w", encoding="utf-8") as fh:
         json.dump(proto, fh, indent=2, ensure_ascii=False)
     print("\n  RX      trames gardees   trames/s")
